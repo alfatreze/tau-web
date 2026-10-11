@@ -1,8 +1,23 @@
 # Third-party attribution
 
-`public/assets/pocket-sync/` contains the Pocket casing and control meshes sourced from [Pocket Sync](https://github.com/neil-morrison44/pocket-sync), copyright its contributors, licensed under the GNU Affero General Public License v3.0.
+## Pocket Sync 3D model
 
-The model is included at the user's request as an interactive reference asset. Before publishing this website, confirm the distribution and source-offer obligations for the intended hosting arrangement; Pocket Sync is AGPL-3.0 licensed.
+The following files are redistributed from [Pocket Sync](https://github.com/neil-morrison44/pocket-sync), whose repository declares the **GNU Affero General Public License v3.0 (AGPL-3.0)** in [`LICENSE.md`](https://github.com/neil-morrison44/pocket-sync/blob/main/LICENSE.md):
+
+- `public/assets/pocket-sync/front.stl` ← `openscad_models/front.stl`
+- `public/assets/pocket-sync/back.stl` ← `openscad_models/back.stl`
+- `public/assets/pocket-sync/dpad.stl` ← `openscad_models/dpad.stl`
+- `public/assets/pocket-sync/convex-button.stl` ← `openscad_models/convex_button.stl`
+- `public/assets/pocket-sync/concave-button.stl` ← `openscad_models/concave_button.stl`
+- `public/assets/pocket-sync/shoulder-button.stl` ← `openscad_models/shoulder_button.stl`
+- `public/assets/pocket-sync/power-button.stl` ← `openscad_models/power_button.stl`
+- `public/assets/pocket-sync/volume-button.stl` ← `openscad_models/volume_button.stl`
+- `public/assets/pocket-sync-board.glb` ← `src/components/three/board.glb`
+- `public/assets/pocket-sync/screen-alpha.png` ← `src/components/three/screen_alpha.png`
+
+These ten files were verified byte-for-byte against the listed upstream files at Pocket Sync commit [`dabad6641910e097580aa24e15e06c3108dff7a2`](https://github.com/neil-morrison44/pocket-sync/tree/dabad6641910e097580aa24e15e06c3108dff7a2). The hyphenated control-mesh filenames above are only local renames of the upstream underscore-named files. The redistributions are unmodified; Tau Web positions, shades, and renders them at runtime.
+
+The model is available as a separately licensed asset. **It is not covered by Tau Web's MIT license.** The website's original code and documentation remain MIT-licensed; this attribution does not relicense the model or extend AGPL to unrelated works. The model assets are served in their original source/interchange forms from this repository, alongside a local copy of the upstream license at [`public/licenses/pocket-sync/AGPL-3.0.txt`](public/licenses/pocket-sync/AGPL-3.0.txt). A short notice is also published beside the model files at [`public/assets/pocket-sync/NOTICE.md`](public/assets/pocket-sync/NOTICE.md).
 
 `public/assets/music/empacotatron-loop.ogg` is “Empacotatron” (loop) by Fupi, sourced from [OpenGameArt](https://opengameart.org/content/empacotatron) and released under CC0. It is used for the Pocket playback simulation.
 

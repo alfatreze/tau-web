@@ -22,16 +22,41 @@ The `main` branch deploys automatically through GitHub Actions. In the repositor
 
 The build uses relative asset paths so the same bundle can later run at a custom domain such as `tauproject.live` without a path-prefix rebuild. Add a purchased domain in the Pages settings and configure its DNS at the registrar when you're ready.
 
-## License
+## License and credits
 
-Tau Web's original source code and documentation are licensed under the MIT License; see [`LICENSE`](LICENSE). This license does not replace or extend the licenses of third-party assets and software listed below. In particular, the Pocket Sync model assets retain their upstream AGPL-3.0 terms; see [`ATTRIBUTION.md`](ATTRIBUTION.md) before redistributing or hosting them.
+### What the MIT license covers
 
-## Credits and attribution
+[`LICENSE`](LICENSE) applies **only to Tau Web's original website source code and documentation**. It does not relicense, override, or grant permission to reuse every file in this repository. Third-party assets, dependencies, hardware-project components, and the downloadable product archives keep their own terms. A public MIT label on this repository must not be read as “everything here is MIT.”
 
-- **Pocket Sync** — Pocket casing, controls, board model, and screen texture in `public/assets/pocket-sync/` and `public/assets/pocket-sync-board.glb`. Sourced from [Pocket Sync](https://github.com/neil-morrison44/pocket-sync); its attribution and AGPL-3.0 notice are recorded in [`ATTRIBUTION.md`](ATTRIBUTION.md).
-- **OpenGameArt audio** — the locally bundled demonstration tracks are CC0. Track titles, creators, and source pages are listed in [`ATTRIBUTION.md`](ATTRIBUTION.md).
-- **Three.js** — 3D rendering library, [MIT License](https://github.com/mrdoob/three.js).
-- **Vite** — local development server and production build tool, [MIT License](https://github.com/vitejs/vite).
-- **Google Fonts** — Space Grotesk, DM Mono, and Instrument Serif are loaded from Google Fonts; see [fonts.google.com](https://fonts.google.com/).
+### Materials bundled or loaded by the website
 
-Third-party materials retain their respective licenses. See [`ATTRIBUTION.md`](ATTRIBUTION.md) for detailed asset-level credits and notices. Tau Web's original source is not affiliated with or endorsed by the upstream projects listed here.
+| Material | License / terms | Where it comes from |
+|---|---|---|
+| Pocket casing, controls, board model, and screen mask | **AGPL-3.0** as declared by Pocket Sync; not covered by this repository's MIT grant. The exact upstream source files are bundled unchanged, and the full license is included at [`public/licenses/pocket-sync/AGPL-3.0.txt`](public/licenses/pocket-sync/AGPL-3.0.txt). See [`ATTRIBUTION.md`](ATTRIBUTION.md) and the deployed [asset notice](public/assets/pocket-sync/NOTICE.md). | `public/assets/pocket-sync/` and `public/assets/pocket-sync-board.glb`; source mapped to a pinned upstream commit in [`ATTRIBUTION.md`](ATTRIBUTION.md) |
+| Five demo music tracks | **CC0**; individual creators and source pages are listed in [`ATTRIBUTION.md`](ATTRIBUTION.md). | `public/assets/music/`; OpenGameArt |
+| Three.js | **MIT**; browser runtime dependency. | [Three.js](https://github.com/mrdoob/three.js) |
+| Vite | **MIT**; build/development tool only, not shipped as a browser dependency. | [Vite](https://github.com/vitejs/vite) |
+| Space Grotesk, DM Mono, Instrument Serif | **SIL Open Font License 1.1 (OFL)**; loaded from Google Fonts. | [Google Fonts](https://fonts.google.com/) |
+
+Pocket Sync declares AGPL-3.0 for its project, and these model files are distributed under those terms. The model is served as a separately licensed asset; the website's MIT license does not replace the model license, and the model's license does not automatically relicense unrelated Tau Web code. The deployed site provides the model files in their original source/interchange forms, the AGPL text, and nearby source/license directions. Asset-level provenance is documented in [`ATTRIBUTION.md`](ATTRIBUTION.md).
+
+### Other projects referenced by the hardware technical page
+
+These are credited because they contribute to or inform the **Tau hardware products** described by `technical.html`; they are not dependencies of Tau Web's front-end source. Their licenses still matter to those product sources or releases and are not replaced by Tau Web's MIT license.
+
+| Project | Upstream license / terms | Scope noted by the source project |
+|---|---|---|
+| [HarpMudd MP3 Player](https://github.com/harpmudd/HarpMudd.mp3player) | **MIT** | Original upstream player/core baseline. |
+| [Helix MP3 decoder](https://github.com/ultraembedded/libhelix-mp3) | **RealNetworks Public Source License 1.0 (RPSL)**; RCSL applies only where separately licensed by RealNetworks. This is not MIT. | Decoder source; preserve its own notices and source obligations. |
+| [VexRiscv](https://github.com/SpinalHDL/VexRiscv) | **MIT** | Soft CPU. |
+| [SpinalHDL](https://spinalhdl.github.io/SpinalDoc-RTD/master/SpinalHDL/Introduction/License.html) | **LGPL** for `spinal.core`; **MIT** for `spinal.lib` and other repository material, per its license documentation. | CPU-generation tooling/library; do not collapse the two terms into one. |
+| [agg23 SDRAM / I²S bridge](https://github.com/agg23) and Tau Alpha's APF data loader | **MIT** (per Tau Alpha's source notices). | Hardware support components; see Tau Alpha's [NOTICE](https://github.com/alfatreze/Tau-Alpha/blob/main/NOTICE.md) and [attributions](https://github.com/alfatreze/Tau-Alpha/blob/main/docs/ATTRIBUTIONS.md). |
+| [picojpeg](https://github.com/richgel999/picojpeg) | **Public domain**, with an **MIT alternative** where public-domain treatment is not accepted. | JPEG decoder. |
+| [Inter](https://github.com/rsms/inter/blob/master/LICENSE.txt) | **SIL OFL 1.1** | Font source; generated font data retains applicable font terms. |
+| [Analogue Pocket Framework](https://www.analogue.co/developer) | Analogue's embedded APF license notices and Pocket EULA; **not MIT**. | Framework files; the notice in each applicable file and the EULA control. |
+
+### Downloadable Tau product archives
+
+The ZIP files under `public/downloads/` are separate Tau Alpha and Tau Omega product releases, **not part of the website's MIT grant**. The Alpha project has mixed component terms—including RPSL, OFL, APF, and MIT notices—in addition to its own MIT code; its [NOTICE](https://github.com/alfatreze/Tau-Alpha/blob/main/NOTICE.md) and [third-party attributions](https://github.com/alfatreze/Tau-Alpha/blob/main/docs/ATTRIBUTIONS.md) explain those boundaries. Tau Omega's Cargo workspace declares **MIT OR Apache-2.0** for its packages. The currently linked release archives do not visibly include license/notice files; confirm the release packaging and include the applicable notices before redistributing those binaries. Check each product's own source notices before reusing or redistributing its archive.
+
+The source project and public upstream links are given so that license terms remain discoverable. This README is a provenance summary, not legal advice or a substitute for the full license texts. No endorsement by the listed third-party authors is implied.

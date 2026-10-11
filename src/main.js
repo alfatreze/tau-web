@@ -69,7 +69,7 @@ app.innerHTML = `
         <audio id="tau-audio" preload="metadata" src="./assets/music/empacotatron-loop.ogg"></audio>
         <canvas id="scope-canvas" aria-hidden="true"></canvas>
         <canvas id="pocket-canvas"></canvas>
-        <p class="device-hint">Drag to turn · tap a control to try Tau</p>
+        <p class="device-hint">Drag to turn · tap a control to try Tau<br><a href="https://github.com/neil-morrison44/pocket-sync/tree/dabad6641910e097580aa24e15e06c3108dff7a2" target="_blank" rel="noreferrer">Pocket Sync model source</a> · <a href="./licenses/pocket-sync/AGPL-3.0.txt">AGPL-3.0</a></p>
       </div>
       <div class="hero-footnote">FOR ANALOGUE POCKET<br>AND THE WAY YOU LISTEN.</div>
     </section>
