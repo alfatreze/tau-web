@@ -1,4 +1,5 @@
 // Page building. Text always becomes text: nothing that came from a file or a visitor is ever read as HTML.
+if (location.protocol === 'http:' && location.hostname.endsWith('tau-six2eight.com')) location.replace('https:' + location.href.slice(5));      // writing to a card needs a secure page
 export function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (k in e && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }

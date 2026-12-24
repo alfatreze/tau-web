@@ -3,10 +3,12 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-12-08",
   "workers_dev": true,
+  // Both addresses show the site; pages name alpha. as the canonical one. The bare domain is worker/redirect.
+  "routes": [{ "pattern": "alpha.tau-six2eight.com", "custom_domain": true }, { "pattern": "www.tau-six2eight.com", "custom_domain": true }],
   "preview_urls": false,
   // ADMIN_KEY is a secret the owner sets: npx wrangler secret put ADMIN_KEY   (at least 16 characters). Without it the review page stays closed.
-  "d1_databases": [{ "binding": "DB", "database_name": "tau-site", "database_id": "00000000-0000-0000-0000-000000000000" }],
-  "kv_namespaces": [{ "binding": "FILES", "id": "00000000000000000000000000000000" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "tau-site", "database_id": "25051adf-bdf6-4efe-8453-2b3d235c054a" }],
+  "kv_namespaces": [{ "binding": "FILES", "id": "ffefb916511d412f96aff7a254abce4b" }],
   "observability": { "enabled": true },
   "assets": { "directory": "dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] }
 }
