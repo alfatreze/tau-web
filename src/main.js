@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { loadHeroPocket } from './pocket-assembly.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import './style.css';
+import { player, paint } from './player/live.js';
+import { KEY, VIEW } from './player/screens.mjs';
+import { fromSound, FINISH_ACCENT } from './player/sound.js';
+import { PALETTE } from './card/themes.js';
 
 const status = document.querySelector('#device-status');
 const releaseStatus = document.querySelector('#release-status');
@@ -92,18 +95,19 @@ const initialiseAnalyser = () => {
   source.connect(analyser);
   analyser.connect(audioContext.destination);
 };
+const trackName = () => document.querySelector('#track-select').selectedOptions[0].textContent;
 const updatePlaybackUI = () => {
   const playing = !audio.paused;
-  status.textContent = playing ? `PLAYING / ${currentTrack.title}` : 'PAUSED / TAP A TO PLAY';
+  status.textContent = playing ? `Playing ${trackName()}` : 'Paused. Press A to play';
   playControls.forEach(control => {
     control.setAttribute('aria-pressed', String(playing));
-    control.innerHTML = playing ? 'Stop playback <span aria-hidden="true">■</span>' : 'Press play <span aria-hidden="true">→</span>';
+    control.innerHTML = playing ? 'Pause <span aria-hidden="true">■</span>' : 'Press play <span aria-hidden="true">→</span>';
   });
 };
 const togglePlayback = async () => {
   if (audio.paused) {
-    try { initialiseAnalyser(); await audioContext.resume(); await audio.play(); }
-    catch { status.textContent = 'AUDIO UNAVAILABLE / TRY AGAIN'; return; }
+    try { initialiseAnalyser(); await audioContext.resume(); await audio.play(); started = true; }
+    catch { status.textContent = 'The sound could not start. Try again'; return; }
   } else audio.pause();
   updatePlaybackUI();
 };
@@ -120,11 +124,11 @@ document.querySelector('#track-select').addEventListener('change', async (event)
   const wasPlaying = !audio.paused || autoAdvance;
   autoAdvance = false;
   currentTrack = tracks[event.target.value];
-  audio.src = currentTrack.src; audio.load(); scopeHistory.length = 0; smoothedScope.fill(0);
+  audio.src = currentTrack.src; audio.load(); scopeHistory.length = 0; smoothedScope.fill(0); tagTrack();
   if (wasPlaying) {
     try { await audio.play(); updatePlaybackUI(); }
-    catch { status.textContent = 'TRACK READY / PRESS PLAY'; }
-  } else status.textContent = `TRACK / ${currentTrack.title}`;
+    catch { status.textContent = 'Press A to play'; }
+  } else status.textContent = trackName();
 });
 const changeTrack = (direction) => {
   const currentIndex = trackKeys.indexOf(document.querySelector('#track-select').value);
@@ -135,25 +139,17 @@ const changeTrack = (direction) => {
 };
 const changeVolume = (direction) => {
   audio.volume = Math.min(1, Math.max(0, Math.round((audio.volume + direction * .08) * 100) / 100));
-  status.textContent = `VOLUME / ${Math.round(audio.volume * 100)}%`;
+  status.textContent = `Volume ${Math.round(audio.volume * 100)}`; started = true; place();
 };
 audio.addEventListener('ended', () => { autoAdvance = true; changeTrack(1); });
-audio.addEventListener('loadedmetadata', () => drawPlayerScreen(performance.now()));
-const meterLabels = { wscope: 'WINAMP SCOPE', wbars: 'WINAMP BARS', chladni: 'CHLADNI' };
-const setMeter = (meter) => {
-  meterMode = meter;
-  scopeHistory.length = 0;
-  barLevels.fill(0); barPeaks.fill(0);
-  status.textContent = `METER / ${meterLabels[meterMode]}`;
+audio.addEventListener('loadedmetadata', place);
+const setMeter = (name, quiet) => {
+  meterMode = name === 'WINAMP BARS' ? 'wbars' : 'wscope'; scopeHistory.length = 0; barLevels.fill(0); barPeaks.fill(0);
+  if (tau) for (let row = 0; row < tau.state.meters; row++) if (tau.meterName(row) === name && tau.state.meter !== row) tau.meter(row);
+  if (!quiet) status.textContent = document.querySelector(`#meter-select option[value="${name}"]`)?.textContent ?? name;
 };
-document.querySelector('#meter-select').addEventListener('change', (event) => setMeter(event.target.value));
-const cycleMeter = () => {
-  const meters = Object.keys(meterLabels);
-  const next = meters[(meters.indexOf(meterMode) + 1) % meters.length];
-  const select = document.querySelector('#meter-select');
-  select.value = next;
-  select.dispatchEvent(new Event('change'));
-};
+const meterSelect = document.querySelector('#meter-select');
+meterSelect.addEventListener('change', (event) => setMeter(event.target.value));
 
 const canvas = document.querySelector('#pocket-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -197,119 +193,31 @@ const discoFog = new THREE.FogExp2(0x05090d, .009);
 
 let pocketModel;
 const playerScreen = document.createElement('canvas');
-playerScreen.width = 400; playerScreen.height = 360;
-const playerContext = playerScreen.getContext('2d');
-playerContext.imageSmoothingEnabled = false;
+playerScreen.width = 800; playerScreen.height = 720;
 const playerTexture = new THREE.CanvasTexture(playerScreen);
 playerTexture.colorSpace = THREE.SRGBColorSpace;
-playerTexture.magFilter = THREE.NearestFilter;
-playerTexture.minFilter = THREE.NearestFilter;
-const screenTime = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-let oceanScreen = false;
-const screenPalette = () => {
-  const { r, g, b } = oceanScreen ? { r: 111, g: 211, b: 255 } : scopeTint;
-  return {
-    accent: `rgb(${r}, ${g}, ${b})`,
-    soft: `rgba(${r}, ${g}, ${b}, .35)`,
-    glow: `rgba(${r}, ${g}, ${b}, .18)`,
-    background: oceanScreen ? '#071a2b' : '#050811',
-    ink: '#f3faf4',
-    muted: '#a6b7b1'
-  };
-};
-function drawAlbumArt(context, x, y, size, palette) {
-  const { accent, soft, glow } = palette;
-  context.save();
-  context.fillStyle = '#081419'; context.fillRect(x, y, size, size);
-  context.strokeStyle = soft; context.lineWidth = 1;
-  for (let line = 8; line < size; line += 12) { context.beginPath(); context.moveTo(x, y + line); context.lineTo(x + size, y + line); context.stroke(); }
-  context.beginPath(); context.rect(x, y, size, size); context.clip();
-  if (currentTrack.art === 'orbit') {
-    context.strokeStyle = accent; context.lineWidth = 2;
-    [18, 34, 50].forEach((radius, index) => { context.beginPath(); context.ellipse(x + size * .52, y + size * .5, radius, radius * .42, -.42, 0, Math.PI * 2); context.stroke(); if (index === 1) { context.fillStyle = accent; context.fillRect(x + size * .69, y + size * .44, 5, 5); } });
-  } else if (currentTrack.art === 'sunset') {
-    context.fillStyle = glow; context.fillRect(x, y + size * .52, size, size * .48);
-    context.fillStyle = accent; context.beginPath(); context.arc(x + size * .5, y + size * .48, size * .22, 0, Math.PI * 2); context.fill();
-    context.strokeStyle = '#071419'; context.lineWidth = 2; for (let line = 0; line < 7; line++) { context.beginPath(); context.moveTo(x, y + size * (.4 + line * .075)); context.lineTo(x + size, y + size * (.82 - line * .025)); context.stroke(); }
-  } else if (currentTrack.art === 'city') {
-    context.fillStyle = glow; context.fillRect(x, y, size, size);
-    context.fillStyle = accent; [12, 30, 46, 67, 82].forEach((left, index) => { const tall = [34, 61, 43, 74, 51][index]; context.fillRect(x + left, y + size - tall - 10, 11, tall); });
-    context.fillStyle = '#081419'; for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) context.fillRect(x + 15 + col * 17, y + 34 + row * 13, 3, 4);
-  } else if (currentTrack.art === 'prism') {
-    context.strokeStyle = accent; context.lineWidth = 3; context.beginPath(); context.moveTo(x + size * .5, y + 13); context.lineTo(x + size - 15, y + size - 15); context.lineTo(x + 15, y + size - 15); context.closePath(); context.stroke();
-    context.fillStyle = glow; context.beginPath(); context.moveTo(x + size * .5, y + 21); context.lineTo(x + size - 25, y + size - 22); context.lineTo(x + 25, y + size - 22); context.closePath(); context.fill();
-  } else {
-    context.fillStyle = glow; context.fillRect(x, y, size, size);
-    context.fillStyle = accent; for (let row = 0; row < 5; row++) for (let col = 0; col < 5; col++) if ((row + col) % 2 === 0) context.fillRect(x + 9 + col * 20, y + 9 + row * 20, 13, 13);
-  }
-  context.restore();
-  context.strokeStyle = accent; context.lineWidth = 1; context.strokeRect(x + .5, y + .5, size - 1, size - 1);
-  context.fillStyle = accent; context.font = '700 8px monospace'; context.fillText('TAU', x + 8, y + size - 8);
+playerTexture.minFilter = THREE.LinearMipmapLinearFilter;
+playerTexture.anisotropy = 8;
+/* The screen is the player itself (src/player): the same code as on a Pocket, fed with the music that plays here. */
+let tau = null, started = false, placed = 0;
+playerScreen.dataset.sharp = 2;
+const onNowPlaying = () => !tau || tau.state.view === VIEW.nowplaying || tau.state.view === VIEW.fullscreen;
+const tagTrack = () => tau?.track({ title: currentTrack.title, artist: currentTrack.artist, album: currentTrack.collection });
+function place() {
+  if (!tau || !started) return;
+  tau.x.scr_place(Math.round(audio.currentTime * 1000), Math.round((Number.isFinite(audio.duration) ? audio.duration : 0) * 1000), trackKeys.indexOf(document.querySelector('#track-select').value), trackKeys.length, Math.round(audio.volume * 100));
 }
-function drawPlayerMeter(context, time, palette) {
-  const { accent, ink } = palette, x = 0, y = 151, width = 400, height = 128;
-  const playing = !audio.paused && analyser;
-  context.fillStyle = '#000'; context.fillRect(x, y, width, height);
-  context.save(); context.beginPath(); context.rect(x, y, width, height); context.clip();
-  const level = (index) => playing && frequencyData ? frequencyData[Math.min(frequencyData.length - 1, 5 + index * 11)] / 255 : .18 + .11 * Math.sin(time * .0018 + index * .73);
-  if (meterMode === 'wbars') {
-    const count = 32, gap = 4, barWidth = (width - 32 - (count - 1) * gap) / count;
-    for (let index = 0; index < count; index++) {
-      const amount = Math.max(.07, level(index)); const barHeight = amount * 112;
-      const left = 16 + index * (barWidth + gap), bottom = y + 122;
-      context.fillStyle = '#121c2e'; context.fillRect(left, y + 3, barWidth, 119);
-      context.fillStyle = accent; context.fillRect(left, bottom - barHeight, barWidth, barHeight);
-      context.fillStyle = ink; context.fillRect(left, bottom - barHeight - 3, barWidth, 2);
-    }
-  } else if (meterMode === 'chladni') {
-    const centreX = width / 2, centreY = y + height / 2, energy = level(3);
-    context.strokeStyle = palette.soft; context.lineWidth = 1;
-    for (let row = 0; row < 9; row++) { context.beginPath(); context.moveTo(0, y + row * 16); context.lineTo(width, y + row * 16); context.stroke(); }
-    context.fillStyle = accent;
-    for (let px = 12; px < width; px += 7) for (let py = y + 8; py < y + height; py += 7) {
-      const dx = (px - centreX) / width, dy = (py - centreY) / height;
-      const field = Math.abs(Math.sin(dx * 29 + time * .0014) * Math.cos(dy * 23 - time * .001) + Math.sin((dx + dy) * 14));
-      if (field < .12 + energy * .08) context.fillRect(px, py, 2, 2);
-    }
-  } else {
-    context.strokeStyle = palette.soft; context.lineWidth = 1;
-    for (let gx = 0; gx <= width; gx += 32) { context.beginPath(); context.moveTo(gx, y); context.lineTo(gx, y + height); context.stroke(); }
-    for (let gy = y; gy <= y + height; gy += 16) { context.beginPath(); context.moveTo(0, gy); context.lineTo(width, gy); context.stroke(); }
-    context.beginPath();
-    for (let index = 0; index <= 120; index++) {
-      const ratio = index / 120, wave = playing && audioData ? (audioData[Math.floor(ratio * (audioData.length - 1))] - 128) / 128 : Math.sin(ratio * Math.PI * 4 + time * .003) * .48 + Math.sin(ratio * Math.PI * 15 - time * .0014) * .12;
-      const px = ratio * width, py = y + height / 2 + wave * height * .38;
-      index ? context.lineTo(px, py) : context.moveTo(px, py);
-    }
-    context.strokeStyle = accent; context.lineWidth = 2; context.shadowColor = accent; context.shadowBlur = 8; context.stroke(); context.shadowBlur = 0;
-  }
-  context.restore();
+function drawPlayerScreen(time, delta = 0) {
+  if (!tau) return;
+  if (started && onNowPlaying() && tau.state.paused === !audio.paused) tau.press(KEY.a);
+  if (time - placed > 250) { placed = time; place(); }
+  tau.step(Math.max(1, Math.round(delta * 1000)), 0); paint(playerScreen, tau); playerTexture.needsUpdate = true;
 }
-function drawPlayerScreen(time) {
-  const context = playerContext, palette = screenPalette(), { accent, ink, muted } = palette, playing = !audio.paused;
-  const width = playerScreen.width, height = playerScreen.height;
-  context.fillStyle = palette.background; context.fillRect(0, 0, width, height);
-  context.strokeStyle = palette.soft; context.globalAlpha = .2; context.lineWidth = 1;
-  for (let x = 0; x <= width; x += 32) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, height); context.stroke(); }
-  for (let y = 0; y <= height; y += 40) { context.beginPath(); context.moveTo(0, y); context.lineTo(width, y); context.stroke(); }
-  context.globalAlpha = 1;
-  drawAlbumArt(context, 8, 8, 128, palette);
-  context.fillStyle = 'rgba(50, 69, 23, .95)'; context.beginPath(); context.roundRect(152, 8, 44, 22, 8); context.fill();
-  context.fillStyle = accent; context.font = '700 9px monospace'; context.fillText('TAU', 163, 22);
-  context.fillStyle = ink; context.font = '700 20px monospace'; context.fillText(currentTrack.title, 152, 62);
-  context.fillStyle = accent; context.font = '700 12px monospace'; context.fillText(currentTrack.artist, 152, 84);
-  context.fillStyle = muted; context.font = '12px monospace'; context.fillText(currentTrack.collection, 152, 105);
-  context.fillStyle = muted; context.font = '9px monospace'; context.fillText(playing ? 'PLAYING' : 'PAUSED', 152, 129);
-  drawPlayerMeter(context, time, palette);
-  const duration = Number.isFinite(audio.duration) ? audio.duration : 0, elapsed = audio.currentTime, progress = duration ? Math.min(1, elapsed / duration) : 0;
-  context.fillStyle = '#121c2e'; context.fillRect(0, 292, width, 8); context.fillStyle = accent; context.fillRect(0, 292, width * progress, 8);
-  context.fillStyle = accent; context.font = '700 11px monospace'; context.fillText(screenTime(elapsed), 16, 319);
-  context.fillStyle = ink; context.fillText(`${String(trackKeys.indexOf(document.querySelector('#track-select').value) + 1).padStart(2, '0')} / 05`, 178, 319); context.fillText(duration ? screenTime(duration) : '--:--', 344, 319);
-  context.fillStyle = '#121c2e'; context.fillRect(0, 332, width, 28);
-  context.fillStyle = accent; context.font = '700 10px monospace'; context.fillText(playing ? '▶ PLAYING' : '■ STOPPED', 16, 350);
-  context.fillStyle = muted; context.fillText(`X ${meterLabels[meterMode]}   ↑↓ VOL`, 144, 350);
-  playerTexture.needsUpdate = true;
-}
+const showAccent = colour => tau?.theme(0, 0, Math.max(0, PALETTE.findIndex(p => p.name === FINISH_ACCENT(colour))));
+player().then(s => {
+  tau = s; const idle = s.source; s.source = n => started && !audio.paused && frequencyData ? fromSound(frequencyData, audioData) : idle(n);
+  s.run(400); setMeter(document.querySelector('#meter-select').value, true); showAccent(document.querySelector('#pocket-colour').value); tagTrack(); s.run(700); drawPlayerScreen(performance.now());
+}).catch(error => console.error('The player screen failed to load', error));
 
 
 const pocketSyncColours = {
@@ -322,7 +230,6 @@ const controlMetadata = {
   'track-select': { label: 'TRACK', icon: '<svg viewBox="0 0 18 18"><path d="M7 13.5a2.5 2.5 0 1 1-1.5-2.3V5l8-1.5v7a2.5 2.5 0 1 1-1.5-2.3V2.3L5.5 3.5v7.7A2.5 2.5 0 0 1 7 13.5Z"/></svg>' },
   'meter-select': { label: 'METER', icon: '<svg viewBox="0 0 18 18"><path d="M1.5 9h2l1.7-4 3.1 8 2.5-6 1.7 2h4"/></svg>' },
   'pocket-colour': { label: 'COLOUR', icon: '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="5.5"/></svg>' },
-  'render-select': { label: 'RENDER', icon: '<svg viewBox="0 0 18 18"><path d="m9 2.5 5.5 3.2v6.6L9 15.5l-5.5-3.2V5.7L9 2.5Zm0 0v6.4m5.5-3.2L9 8.9 3.5 5.7"/></svg>' },
   'light-select': { label: 'LIGHT', icon: '<svg viewBox="0 0 18 18"><path d="M9 2.2v2.1M9 13.7v2.1M2.2 9h2.1m9.4 0h2.1M4.2 4.2l1.5 1.5m6.6 6.6 1.5 1.5m0-9.6-1.5 1.5m-6.6 6.6-1.5 1.5"/><circle cx="9" cy="9" r="2.5"/></svg>' }
 };
 const mountCustomControls = () => {
@@ -390,7 +297,6 @@ const applyRenderMode = (quiet = false) => {
     material.wireframe = mode.wireframe;
     material.needsUpdate = true;
   });
-  if (!quiet) status.textContent = `RENDER / ${renderMode.replaceAll('_', ' ').toUpperCase()}`;
 };
 const setLight = (light, color, intensity, position) => { light.color.set(color); light.intensity = intensity; light.position.set(...position); };
 const applyLightingMode = (quiet = false) => {
@@ -418,17 +324,16 @@ const applyLightingMode = (quiet = false) => {
     discoLights.forEach(light => { light.intensity = reducedMotion ? 18 : 6; });
     discoSpots.forEach(spot => { spot.intensity = reducedMotion ? 16 : 4; });
   }
-  if (!quiet) status.textContent = `LIGHT / ${lightingMode === 'disco' ? 'DISCO STROBE + FOG' : lightingMode.toUpperCase()}`;
+  if (!quiet) status.textContent = document.querySelector('#light-select').selectedOptions[0].textContent;
 };
 const applyPocketColour = (colour, quiet = false) => {
   const tint = new THREE.Color(pocketSyncColours[colour]);
   scopeTint = { r: Math.round(tint.r * 255), g: Math.round(tint.g * 255), b: Math.round(tint.b * 255) };
   document.querySelector('#pocket-colour').value = colour;
-  applyRenderMode(true); applyLightingMode(true);
-  if (!quiet) status.textContent = `FINISH / ${colour.replaceAll('_',' ').toUpperCase()}`;
+  applyRenderMode(true); applyLightingMode(true); showAccent(colour);
+  if (!quiet) status.textContent = document.querySelector('#pocket-colour').selectedOptions[0].textContent;
 };
 document.querySelector('#pocket-colour').addEventListener('change', (event) => applyPocketColour(event.target.value));
-document.querySelector('#render-select').addEventListener('change', (event) => { renderMode = event.target.value; applyRenderMode(); });
 document.querySelector('#light-select').addEventListener('change', (event) => { lightingMode = event.target.value; applyLightingMode(); });
 applyRenderMode(true); applyLightingMode(true);
 applyPocketColour('trans_green', true);
@@ -444,25 +349,24 @@ loadHeroPocket(playerTexture).then(model => {
   status.textContent = 'The Pocket preview could not load. Refresh to try again.';
 });
 
+/* Each button does what it does on a Pocket. On Now Playing the music here follows; in a menu the key goes to the player alone. */
+const EQ = ['off', 'Flat', 'Warm', 'Clear', 'Bass', 'Vocal', 'Speech', 'Low volume', 'Smooth'];
+const button = (key, withMusic) => () => {
+  if (onNowPlaying() && withMusic) return withMusic();
+  if (!tau) return;
+  tau.press(KEY[key]);
+  const name = tau.meterName(tau.state.meter);
+  if (name !== meterSelect.value && meterSelect.querySelector(`option[value="${name}"]`)) { meterSelect.value = name; meterSelect.dispatchEvent(new Event('change')); }
+  if (key === 'y' && onNowPlaying()) status.textContent = `Halcyon EQ: ${EQ[tau.state.eq] ?? 'Custom'}`;
+  if (onNowPlaying()) { tagTrack(); place(); }
+};
 const pocketActions = {
-  play: togglePlayback,
-  pause: () => { audio.pause(); updatePlaybackUI(); },
-  previous: () => changeTrack(-1),
-  next: () => changeTrack(1),
-  left: () => changeTrack(-1),
-  right: () => changeTrack(1),
-  up: () => changeVolume(1),
-  down: () => changeVolume(-1),
-  louder: () => changeVolume(1),
-  quieter: () => changeVolume(-1),
-  meter: cycleMeter,
-  theme: () => {
-    oceanScreen = !oceanScreen;
-    status.textContent = `SCREEN THEME / ${oceanScreen ? 'OCEAN' : 'TAU'}`;
-  },
+  play: button('a', togglePlayback), pause: button('b', () => { audio.currentTime = 0; place(); }),
+  left: button('left', () => changeTrack(-1)), right: button('right', () => changeTrack(1)), up: button('up', () => changeVolume(1)), down: button('down', () => changeVolume(-1)),
+  louder: () => changeVolume(1), quieter: () => changeVolume(-1), meter: button('x'), theme: button('y'), select: button('select'), start: button('start'), l1: button('l1'), r1: button('r1'), none: () => {},
 };
 const shortcuts = new Map([
-  [' ', ['A', 'play']], ['x', ['X', 'meter']], ['y', ['Y', 'theme']],
+  [' ', ['A', 'play']], ['a', ['A', 'play']], ['b', ['B', 'pause']], ['x', ['X', 'meter']], ['y', ['Y', 'theme']], ['l', ['L shoulder', 'l1']], ['r', ['R shoulder', 'r1']], ['Enter', ['Start', 'start']], ['Backspace', ['Select', 'select']],
   ['ArrowLeft', ['D-pad', 'left']], ['ArrowRight', ['D-pad', 'right']],
   ['ArrowUp', ['D-pad', 'up']], ['ArrowDown', ['D-pad', 'down']],
 ]);
@@ -520,7 +424,7 @@ function resize() {
   const { width, height } = canvas.getBoundingClientRect();
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
-  camera.position.y = window.matchMedia('(max-width: 800px)').matches ? -1.05 : .45;
+  camera.position.y = window.matchMedia('(max-width: 800px)').matches ? -1.05 : -.25;
   camera.updateProjectionMatrix();
   const dpr = Math.min(window.devicePixelRatio, 2);
   scopeCanvas.width = Math.round(width * dpr);
@@ -614,9 +518,11 @@ function drawScope(time) {
   drawTrace(smoothedScope, playing ? .8 : .48);
   scopeContext.shadowBlur = 0;
 }
-let previousFrameTime = 0;
+let previousFrameTime = 0, heroSeen = true;
+new IntersectionObserver(([entry]) => { heroSeen = entry.isIntersecting; }).observe(document.querySelector('.hero'));
 function animate(time){
   const frameDelta = Math.min((time - previousFrameTime) / 1000, .1); previousFrameTime = time;
+  if (!heroSeen) { requestAnimationFrame(animate); return; }
   if (lightingMode === 'disco' && !reducedMotion) {
     const orbit = time * .00072;
     const strobe = Math.pow(Math.max(0, Math.sin(time * .014)), 12);
@@ -637,5 +543,5 @@ function animate(time){
   pocket.rotation.x = -.1 + (reducedMotion ? 0 : Math.sin(time * .00045) * .015);
   pocket.position.y = reducedMotion ? 0 : Math.sin(time * .001) * .3;
   pocketModel?.update(frameDelta);
-  drawScope(time); drawPlayerScreen(time); renderer.render(scene,camera); requestAnimationFrame(animate);
+  drawScope(time); drawPlayerScreen(time, frameDelta); renderer.render(scene,camera); requestAnimationFrame(animate);
 } requestAnimationFrame(animate);

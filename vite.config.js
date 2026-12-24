@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { rm, readFile, writeFile } from 'node:fs/promises';
+import { chrome } from './src/partials/chrome.mjs';
 
 // Kept in the repository, left out of the published site: old release zips, source files of models, and pictures no page uses.
 const unpublished = ['downloads', 'licenses/pocket-sync', 'assets/pocket-sync', 'assets/pocket-sync-board.glb', 'assets/figma-artwork-absent.png', 'assets/tau-player-placeholder.png', 'assets/pocket-assembly/pocket-body.glb',
@@ -10,6 +11,6 @@ export default defineConfig({
   base: './',
   build: { assetsDir: 'assets/built', target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: pages } },
   server: { proxy: { '/api': 'http://127.0.0.1:8799' } },
-  plugins: [{ name: 'leave-out', apply: 'build', async closeBundle() { for (const p of unpublished) await rm(new URL('./dist/' + p, import.meta.url), { recursive: true, force: true });
+  plugins: [{ name: 'chrome', transformIndexHtml: { order: 'pre', handler: chrome } }, { name: 'leave-out', apply: 'build', async closeBundle() { for (const p of unpublished) await rm(new URL('./dist/' + p, import.meta.url), { recursive: true, force: true });
     const f = new URL('./dist/404.html', import.meta.url); await writeFile(f, (await readFile(f, 'utf8')).replace(/(src|href)="\.\//g, '$1="/')); } }],
 });

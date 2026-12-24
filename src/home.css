@@ -1,0 +1,30 @@
+@import './style.css';
+@import './chrome.css';
+/* Homepage: what differs from the shared styles. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero { min-height: min(860px, calc(100svh - 64px)); } .hero .lede { font-size: 18px; max-width: 430px; }
+.text-button { min-height: 44px; font: 600 15px 'Space Grotesk', sans-serif; letter-spacing: 0; text-transform: none; } .button { font-size: 15px; min-height: 48px; gap: 10px; }
+.stage-caption { font: 500 14px 'Space Grotesk', sans-serif; letter-spacing: 0; } .device-hint { font: 400 14px/1.5 'Space Grotesk', sans-serif !important; letter-spacing: 0; text-transform: none; color: #a9bab2; }
+.control-menu > summary { min-height: 44px; padding: 5px 10px; font: 500 14px 'Space Grotesk', sans-serif; letter-spacing: 0; } .control-name > span { font-size: 0; } .control-option { min-height: 40px; font: 400 14px 'Space Grotesk', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+.intro { padding: clamp(64px, 8vw, 110px) 4.4vw 40px; } .intro h2 { margin: 0; }
+.intro h2, .experience h2, .omega-copy h2, .releases-intro h2 { font-size: clamp(40px, 5vw, 72px) !important; line-height: .95; }
+.products { padding-bottom: clamp(56px, 7vw, 96px); } .product-card { min-height: 340px; padding: 22px; } .product-card h3 { font-size: 26px; } .product-card p { font-size: 16px; min-height: 0; } .product-mark { font-size: 84px; margin: 0 0 auto; } .product-card a { margin-top: 0; padding: 10px 0; font: 600 15px 'Space Grotesk', sans-serif; letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 4px; } .cart { background: #e4e6db; }
+.also { grid-column: 1 / -1; margin: 10px 0 0; color: #53625e; font-size: 15px; }
+.experience { padding-block: clamp(64px, 8vw, 110px); } .experience > div:first-child { align-self: start; position: sticky; top: 110px; } .experience .lede { font-size: 18px; } .experience .hero-actions { margin-top: 26px; } .more { color: var(--mint); text-decoration: underline; text-underline-offset: 4px; }
+.experience-list { margin: 0; padding: 0; list-style: none; counter-reset: step; } .experience-list article, .experience-list li { display: block; padding: 22px 0; border-bottom: 1px solid var(--line); } .experience-list p { max-width: 540px; font-size: 16px; color: #b6c4bd; } .experience-list li h3::before { counter-increment: step; content: counter(step) '. '; color: var(--mint); }
+.omega-feature { padding-block: clamp(64px, 8vw, 110px); } .omega-copy p, .omega-features p { font-size: 16px !important; line-height: 1.55; color: #b6c4bd; } .omega-copy .omega-lede { font-size: 18px !important; } .omega-features article { display: block !important; } .omega-features h3 { font-size: 20px !important; margin: 0 0 4px; } .omega-image { box-shadow: none; border-radius: 12px; overflow: hidden; } #gallery .omega-image { order: 2; } #gallery .omega-image img { aspect-ratio: 2; }
+.releases { padding-block: clamp(64px, 8vw, 110px); } .releases-intro > span { font: 400 14px/1.5 'Space Grotesk', sans-serif; letter-spacing: 0; } .release-list { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } .release-card { border-radius: 12px; min-height: 0; } .release-card > p { font-size: 15px !important; line-height: 1.5; } .release-heading p { display: none; } .release-link { font: 500 15px 'Space Grotesk', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; } .release-version { font: 500 13px 'DM Mono', monospace !important; } .release-version span { font-size: 13px !important; }
+@media (max-width: 1000px) { .products { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 800px) { .experience > div:first-child { position: static; } #gallery .omega-image { order: 0; } .hero { min-height: 760px; } .omega-feature { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .products { grid-template-columns: 1fr; } .product-card { min-height: 250px; } }
+
+/* One left and right edge for every section, the same as the menu. */
+.intro, .experience, .omega-feature, .releases { padding-inline: 4.4vw; }
+.releases { display: block; } .releases-intro { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px 40px; align-items: end; margin-bottom: 36px; } .releases-intro .eyebrow { grid-column: 1 / -1; margin: 0; } .releases-intro h2 { margin: 0; } .releases-intro > p:not(.eyebrow) { margin: 0; font-size: 18px; } .releases-intro > span { grid-column: 2; font-size: 14px !important; letter-spacing: 0 !important; text-transform: none !important; }
+@media (max-width: 800px) { .intro, .experience, .omega-feature, .releases, .products { padding-inline: 20px; } .releases-intro { grid-template-columns: 1fr; } .releases-intro > span { grid-column: 1; } }
+#gallery .omega-image img { aspect-ratio: 2 !important; } #gallery .omega-image { align-self: center; }
+.control-name { max-width: none !important; } .control-menu > summary { font-size: 13px !important; padding: 5px 7px !important; } .control-option { width: 100%; }
+@media (min-width: 801px) { .control-value { max-width: none !important; } }
+.control-menu :is(.control-group, [role=presentation], .control-options span), .control-menu [class*=group] { font-size: 12px !important; letter-spacing: 0 !important; }
+@media (max-width: 800px) { .hero { min-height: 880px; padding-top: 56px; } .device-stage { inset: 47% -17% 0 10%; } .hero-actions { flex-wrap: nowrap; margin-top: 26px; } }
+@media (max-width: 800px) { .device-stage { left: 0; right: 0; } .hero-actions { flex-direction: row; align-items: center; } }

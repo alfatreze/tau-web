@@ -4,9 +4,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const controlsByName = new Map([
   ['A', 'play'], ['B', 'pause'], ['X', 'meter'], ['Y', 'theme'],
-  ['Select', 'previous'], ['Analogue', 'play'], ['Start', 'next'],
-  ['Power', 'play'], ['Volume up', 'louder'], ['Volume down', 'quieter'],
-  ['L shoulder', 'previous'], ['R shoulder', 'next'], ['D-pad', 'direction'],
+  ['Select', 'select'], ['Analogue', 'none'], ['Start', 'start'],
+  ['Power', 'none'], ['Volume up', 'louder'], ['Volume down', 'quieter'],
+  ['L shoulder', 'l1'], ['R shoulder', 'r1'], ['D-pad', 'direction'],
 ]);
 
 function coverPrint(source) {

@@ -1,5 +1,5 @@
 import { h, $, save, problemsList } from './site/dom.js';
-import { player, paint, Live, pad, calm } from './player/live.js';
+import { player, paint, Live, pad, calm, closeUp } from './player/live.js';
 import { SCREENS, show } from './player/views.js';
 import { accents } from './site/accents.js';
 import { BUILTIN, POLS, ROLE_KEYS, PALETTE, checks, problems, suggest, label, snap, toHex, clean, toCode, fromCode, previewFile, parseAssets, accentOf } from './card/themes.js';
@@ -46,6 +46,7 @@ const all = [...BUILTIN, ...starters]; $('#start').append(h('option', { value: '
 $('#name').addEventListener('change', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 _-]/g, '').trim().slice(0, 15) || 'MY THEME'; e.target.value = v; if (v !== t.name) change(x => { x.name = v; }); });
 $('#undo').addEventListener('click', () => back(undo, redo)); $('#redo').addEventListener('click', () => back(redo, undo));
 addEventListener('keydown', e => { if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || /^(text|textarea)$/.test(e.target.type || '')) return; e.preventDefault(); e.shiftKey ? back(redo, undo) : back(undo, redo); });
+closeUp($('#close'), $('.pocket'));
 const motion = $('#motion'), says = () => { motion.textContent = live.wanted ? 'Pause' : 'Play'; }; says(); motion.addEventListener('click', () => { live.play(!live.wanted); says(); });
 
 /* Which colour is under this spot? Change one at a time in the real player and see whether the pixel changes. */

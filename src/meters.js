@@ -1,5 +1,5 @@
 import { h, $, api, save, link, problemsList } from './site/dom.js';
-import { player, paint, Live, pad, calm, files } from './player/live.js';
+import { player, paint, Live, pad, calm, files, closeUp } from './player/live.js';
 import { entriesOf } from './card/meter-bin.js';
 import { show } from './player/views.js';
 import { VIEW } from './player/screens.mjs';
@@ -14,7 +14,7 @@ const BUILTIN = [
   ['Chladni', 'chladni', '7471cc214987407c0b03917f27923179', 'Interference patterns that move with the audio.'], ['Layered Wave', 'layered_wave', '5812803445b81ffae735527099ef6793', 'Stacked waves with a scrolling view.'], ['Waterfall Grid', 'waterfall_grid', '17e607764b83b9372452eda124ae763f', 'A scrolling grid of spectrum history.'], ['Sound Map', 'sound_map', '0c82d9f07f73f25d90ca54c8d39173ce', 'Stereo balance, loudness and brightness on one map.']];
 
 const live = new Live($('#screen')), now = $('#now'), motion = $('#motion'); let main;
-pad(live, $('#pad')); const label = () => { motion.textContent = live.wanted ? 'Pause' : 'Play'; }; label();
+pad(live, $('#pad')); closeUp($('#close'), $('.pocket')); const label = () => { motion.textContent = live.wanted ? 'Pause' : 'Play'; }; label();
 motion.addEventListener('click', () => { live.play(!live.wanted); label(); }); calm.addEventListener('change', () => { live.play(!calm.matches); label(); });
 live.onframe = () => { const n = live.s.meterName(live.s.state.meter); if (n && n !== now.textContent) now.textContent = n; };
 const failed = s => s.state.fault ? 'This meter stopped with an error in the preview, so the player switched back to Winamp Bars.' : '';
@@ -35,7 +35,7 @@ const viewOf = s => s.meterName(s.state.meter) === 'VU MASTER' ? 'nowplaying' : 
 const fullStill = (s, row, done) => { s.meter(row); show(s, viewOf(s)); s.run(4200); done(s); };          // no waiting inside: the built-in cards share one player
 $('#builtin').append(...BUILTIN.map(([name, key, id, text]) => {
   const row = async () => entriesOf((await files()).packs).findIndex(e => e.id === id);
-  const c = card({ name, text, tag: 'Built in', still: async done => fullStill(await shared(), await row(), done), make: async () => { const s = await player(); s.meter(await row()); return s; },
+  const c = card({ name, text, still: async done => fullStill(await shared(), await row(), done), make: async () => { const s = await player(); s.meter(await row()); return s; },
     actions: [h('a', { class: 'text-link', href: `https://raw.githubusercontent.com/alfatreze/tau-alpha-meters/${revision}/dist/${id}.tmeter` }, 'Download'), h('a', { class: 'text-link', href: `${repo}/tree/${revision}/${key}` }, 'Source ↗')] });
   c.shot.addEventListener('click', async () => { main ??= await player(); big(main, await row()); }); return c.el;
 }));
@@ -56,15 +56,15 @@ async function community() {
 
 const input = $('#own-file'), out = $('#own-result'), form = $('#submit-form'), about = $('#submit-file'), send = form.querySelector('[type=submit]'); let own;
 input.addEventListener('change', async () => {
-  own = undefined; send.disabled = true; about.className = 'notice'; about.textContent = 'Choose and check your meter above first.'; const f = input.files[0]; out.replaceChildren(); if (!f) return;
+  own = undefined; send.disabled = true; form.hidden = true; const f = input.files[0]; out.replaceChildren(); if (!f) return;
   if (f.size > LIMIT) return out.replaceChildren(problemsList('The file is larger than 4 MiB.'));
   const bytes = new Uint8Array(await f.arrayBuffer()), p = await readPackage(bytes).catch(() => ({ ok: false, why: ['The file could not be read'] })); if (input.files[0] !== f) return;
   if (!p.ok) return out.replaceChildren(problemsList('This package did not pass the check.', p.why));
   let bad = ''; try { const s = await player([p]); let row = BUILTIN.length; for (let i = 0; i < s.state.meters; i++) if (s.meterName(i) === p.entry.name) row = i; s.meter(row); show(s, 'nowplaying'); s.run(1500); bad = failed(s); big(s, bad ? null : row); } catch (e) { bad = `The preview could not run it: ${e.message}`; }
   const trust = h('input', { type: 'checkbox', onchange: () => { go.disabled = !trust.checked; } }), go = h('button', { type: 'button', class: 'button button-primary', disabled: true, onclick: () => install({ kind: 'meters', packages: [p] }) }, 'Install on your Pocket');
   out.replaceChildren(h('p', { class: 'notice good' }, h('strong', {}, `${p.manifest.name} ${p.manifest.version}`), ` by ${p.manifest.author || 'unknown'}. The package is complete and well formed.`), bad ? h('p', { class: 'notice bad' }, bad) : '', h('p', { class: 'notice' }, h('strong', {}, 'Not reviewed. '), 'Nobody has looked at this meter. It is code that runs on your Pocket with full access to the player. Install it only if you trust whoever made it.'), h('label', { class: 'check' }, trust, 'I trust this meter.'), go);
-  if (builtinIds.includes(p.manifest.id)) { about.textContent = 'This is a built-in meter, so it cannot be submitted.'; return; }
-  own = { p, bytes }; send.disabled = false; about.className = 'notice good'; about.textContent = `Ready to submit: ${p.manifest.name} ${p.manifest.version}, ${p.manifest.licence || 'no licence named'}`; if (!form.elements.source.value) form.elements.source.value = /^https:/.test(p.manifest.source || '') ? p.manifest.source : '';
+  if (builtinIds.includes(p.manifest.id)) { out.append(h('p', { class: 'notice' }, 'This is a built-in meter, so it cannot be submitted.')); return; }
+  own = { p, bytes }; send.disabled = false; form.hidden = false; about.className = 'notice good'; about.textContent = `Ready to submit: ${p.manifest.name} ${p.manifest.version}, ${p.manifest.licence || 'no licence named'}`; if (!form.elements.source.value) form.elements.source.value = /^https:/.test(p.manifest.source || '') ? p.manifest.source : '';
 });
 submitForm(form, async () => { if (!own) throw new Error('Choose and check your meter first.'); return { kind: 'meter', file: new Blob([own.bytes]) }; });
 

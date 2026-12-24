@@ -1,0 +1,58 @@
+{
+ "width": 92.0,
+ "height": 153.0,
+ "a": {
+  "left": 80.517,
+  "top": 63.358,
+  "width": 11.991,
+  "height": 6.54
+ },
+ "analogue": {
+  "left": 46.851,
+  "top": 87.646,
+  "width": 6.495,
+  "height": 3.906
+ },
+ "b": {
+  "left": 71.221,
+  "top": 68.944,
+  "width": 11.991,
+  "height": 6.54
+ },
+ "dpad": {
+  "left": 7.488,
+  "top": 58.766,
+  "width": 26.177,
+  "height": 15.743
+ },
+ "select": {
+  "left": 38.104,
+  "top": 87.646,
+  "width": 6.495,
+  "height": 3.906
+ },
+ "start": {
+  "left": 55.602,
+  "top": 87.646,
+  "width": 6.495,
+  "height": 3.906
+ },
+ "x": {
+  "left": 71.221,
+  "top": 57.791,
+  "width": 11.991,
+  "height": 6.54
+ },
+ "y": {
+  "left": 61.894,
+  "top": 63.368,
+  "width": 11.991,
+  "height": 6.54
+ },
+ "screen": {
+  "left": 14.088,
+  "top": 7.939,
+  "width": 71.825,
+  "height": 38.87
+ }
+}
