@@ -9,6 +9,8 @@ export default defineConfig({
       input: {
         main: 'index.html',
         technical: 'technical.html',
+        meters: 'meters.html',
+        modelLab: 'model-lab.html',
       },
     },
   },

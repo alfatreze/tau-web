@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadHeroPocket } from './pocket-assembly.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './style.css';
 
@@ -11,9 +10,10 @@ app.innerHTML = `
     <a class="brand" href="#top" aria-label="Tau home">τ<span>tau</span></a>
     <nav aria-label="Main navigation">
       <a href="#ecosystem">Ecosystem</a>
-      <a href="#experience">Experience</a>
+      <a href="#experience">Tau Alpha</a>
+      <a href="./meters.html">Meter Lab</a>
       <a href="#releases">Downloads</a>
-      <a href="#built">Built for the curious</a>
+      <a href="./technical.html">Specifications</a>
     </nav>
     <a class="nav-cta" href="#start">Meet Tau <span aria-hidden="true">↗</span></a>
   </header>
@@ -68,8 +68,8 @@ app.innerHTML = `
         </div>
         <audio id="tau-audio" preload="metadata" src="./assets/music/empacotatron-loop.ogg"></audio>
         <canvas id="scope-canvas" aria-hidden="true"></canvas>
-        <canvas id="pocket-canvas"></canvas>
-        <p class="device-hint">Drag to turn · tap a control to try Tau<br><a href="https://github.com/neil-morrison44/pocket-sync/tree/dabad6641910e097580aa24e15e06c3108dff7a2" target="_blank" rel="noreferrer">Pocket Sync model source</a> · <a href="./licenses/pocket-sync/AGPL-3.0.txt">AGPL-3.0</a></p>
+        <canvas id="pocket-canvas" tabindex="0" aria-label="Interactive Pocket player" aria-describedby="device-hint" aria-keyshortcuts="Space ArrowLeft ArrowRight ArrowUp ArrowDown X Y"></canvas>
+        <p class="device-hint" id="device-hint">Drag to turn · tap a button<br>Keyboard: Space to play, arrows for track and volume, X for meter, Y for theme<br><a href="./model-lab.html">Explore the model lab ↗</a> · <a href="./assets/pocket-assembly/README.md">Model notes</a></p>
       </div>
       <div class="hero-footnote">FOR ANALOGUE POCKET<br>AND THE WAY YOU LISTEN.</div>
     </section>
@@ -83,14 +83,25 @@ app.innerHTML = `
     </section>
 
     <section class="products" aria-label="Tau products">
-      <article class="product-card alpha"><div class="card-top"><span>01</span><span>NOW</span></div><div class="product-mark">τ<sup>α</sup></div><h3>Tau Alpha</h3><p>A focused music player for Pocket. MP3, FLAC, playlists, album art, hardware EQ and live meters—right where your hands are.</p><a href="#experience">Play it your way <span>↗</span></a></article>
-      <article class="product-card omega"><div class="card-top"><span>02</span><span>NOW</span></div><div class="product-mark">τ<sup>ω</sup></div><h3>Tau Omega</h3><p>Your calm desktop companion. Build a library, make a plan, sync with confidence and know what is on every card.</p><a href="#omega">Keep it in sync <span>↓</span></a></article>
+      <article class="product-card alpha"><div class="card-top"><span>01</span><span>POCKET MUSIC PLAYER</span></div><div class="product-mark">τ<sup>α</sup></div><h3>Tau Alpha</h3><p>Play MP3 and FLAC with album art, playlists and Halcyon EQ. Seven live meters ship with Alpha, and you can add more with the meter SDK.</p><a href="#experience">Play it your way <span>↓</span></a></article>
+      <article class="product-card omega"><div class="card-top"><span>02</span><span>DESKTOP COMPANION</span></div><div class="product-mark">τ<sup>ω</sup></div><h3>Tau Omega</h3><p>Build your music library, inspect Pocket and Game Bub cards, and manage cores, saves and artwork from your desktop.</p><a href="#omega">Keep it in sync <span>↓</span></a></article>
       <article class="product-card cart"><div class="card-top"><span>03</span><span>IN DEVELOPMENT</span></div><div class="product-mark">τ<sup>+</sup></div><h3>Tau Cart</h3><p>A thoughtful place for the new things your Pocket can become. Discover, choose and keep a collection you actually care about.</p><a href="#start">Follow its arrival <span>↗</span></a></article>
       <article class="product-card themes"><div class="card-top"><span>04</span><span>IN DEVELOPMENT</span></div><div class="product-mark">τ<sup>✦</sup></div><h3>Themes Repository</h3><p>Make Tau unmistakably yours. A living library of visual worlds, from the first boot screen to the last track at night.</p><a href="#start">See the palette <span>↗</span></a></article>
     </section>
 
+    <section class="omega-feature" id="gallery" aria-labelledby="gallery-title">
+      <div class="omega-image"><img loading="lazy" src="https://raw.githubusercontent.com/alfatreze/Tau-Gallery/0c738ae3/docs/images/tau-gallery-1.0-banner.png" alt="Tau Gallery on Analogue Pocket"><div class="omega-image-caption"><span>Tau Gallery</span><span>OPENFPGA PHOTO VIEWER</span></div></div>
+      <div class="omega-copy">
+        <p class="eyebrow">TAU GALLERY / ANALOGUE POCKET</p>
+        <h2 id="gallery-title">Your photos.<br><em>Up close.</em></h2>
+        <p class="omega-lede">Browse thumbnail grids, open a photo full-screen, and pan across the original detail. Gallery’s FPGA decoder reads the tiles you need as you zoom, even on photos with hundreds of megapixels.</p>
+        <p>Rotate or mirror images, try crop masks and colour presets, and inspect EXIF details and histograms. Convert your originals on desktop first, then copy the generated library to the SD card.</p>
+        <a class="button button-outline" href="#gallery-release">Get Tau Gallery ↓</a>
+      </div>
+    </section>
+
     <section class="omega-feature" id="omega" aria-labelledby="omega-title">
-      <div class="omega-image"><img src="./assets/tau-omega-card-library.png" alt="Tau Omega desktop app showing its card library, known card and player-core overview"><div class="omega-image-caption"><span>τ<sup>ω</sup></span><span>DESKTOP COMPANION / MAC + WINDOWS</span></div></div>
+      <div class="omega-image"><img src="./assets/tau-omega-card-library.png" alt="Tau Omega desktop app showing its card library, known card and player-core overview"><div class="omega-image-caption"><span>τ<sup>ω</sup></span><span>MACOS / WINDOWS / LINUX</span></div></div>
       <div class="omega-copy">
         <p class="eyebrow">TAU OMEGA / DESKTOP COMPANION</p>
         <h2 id="omega-title">The whole card.<br><em>In clear view.</em></h2>
@@ -99,6 +110,7 @@ app.innerHTML = `
           <article><span>01</span><div><h3>Start with what is there.</h3><p>Open a Pocket card or staging folder. See recognised Tau cores, index health, media roots and the things that need attention.</p></div></article>
           <article><span>02</span><div><h3>Review the plan, then act.</h3><p>Choose music, a destination core and your options. Omega makes the copy plan legible before you confirm it.</p></div></article>
           <article><span>03</span><div><h3>Leave a clean trail.</h3><p>Copies are verified, the library index is built last, and a local report records what happened—without uploading your music.</p></div></article>
+          <article><span>04</span><div><h3>Your tools, inside each core.</h3><p>Supported music cores open straight to Music, with playlists, Meter Lab, Halcyon EQ and Appearance in their own tabs. Pin favourites, browse games in 3D Coverflow and read version notes before installing or rolling back.</p></div></article>
         </div>
         <div class="omega-local"><strong>LOCAL BY DEFAULT</strong><span>Sources stay read-only. No card write happens without a reviewed plan.</span></div>
       </div>
@@ -107,24 +119,46 @@ app.innerHTML = `
     <section class="releases" id="releases" aria-labelledby="releases-title">
       <div class="releases-intro"><p class="eyebrow">DOWNLOADS / CURRENT BUILDS</p><h2 id="releases-title">Ready when<br><em>you are.</em></h2><p>Choose the Pocket build that fits your day, then add Tau Omega when you want the whole card in view.</p><span id="release-status" role="status">Checking GitHub for newer builds…</span></div>
       <div class="release-list">
-        <article class="release-card alpha-release"><div class="release-heading"><span>τ<sup>α</sup></span><p>FOR ANALOGUE POCKET</p></div><h3>Tau Alpha</h3><p>Music player core for Pocket. Pick the stable build, or the diagnostic companion when you need a closer look.</p><div class="release-version"><span data-alpha-version>v0.5.0</span><span>POCKET CORE</span></div><div class="release-actions"><a class="button button-primary" data-alpha-normal href="./downloads/alfatreze.TAU_0.5.0_2026-09-27.zip" download>Download normal <span>↓</span></a><a class="release-link" data-alpha-diagnostic href="./downloads/alfatreze.TAU_DIAGNOSTIC_0.5.0_2026-09-27.zip" download>Diagnostic build <span>↓</span></a></div></article>
-        <article class="release-card omega-release"><div class="release-heading"><span>τ<sup>ω</sup></span><p>FOR DESKTOP</p></div><h3>Tau Omega</h3><p>Local card companion for planning, syncing, verifying and understanding the library your Pocket will see.</p><div class="release-version"><span data-omega-version>v0.3.0</span><span>MACOS / APP ZIP</span></div><div class="release-actions"><a class="button button-outline" data-omega-download href="./downloads/tau-omega_0.3.0_macos-arm64.zip" download>Download Omega <span>↓</span></a><a class="release-link" data-omega-release href="https://github.com/alfatreze/Tau-Omega/releases" target="_blank" rel="noreferrer">All releases <span>↗</span></a></div></article>
+        <article class="release-card alpha-release"><div class="release-heading"><span>τ<sup>α</sup></span><p>FOR ANALOGUE POCKET</p></div><h3>Tau Alpha</h3><p>Choose TAU for everyday listening or TAU Diagnostics for Check profiles, detailed counters and support reports. Both can read the same library.</p><div class="release-version"><span data-alpha-version>v0.7.5</span><span>POCKET CORE</span></div><div class="release-actions"><a class="button button-primary" data-alpha-normal href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.7.5/alfatreze.TAU_0.7.5_2026-11-23.zip">Download TAU <span>↓</span></a><a class="release-link" data-alpha-diagnostic href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.7.5/alfatreze.TAU_Diagnostics_0.7.5_2026-11-23.zip">Download Diagnostics <span>↓</span></a><a class="release-link" href="https://github.com/alfatreze/Tau-Alpha/releases/latest">Release notes ↗</a></div></article>
+        <article class="release-card omega-release"><div class="release-heading"><span>τ<sup>ω</sup></span><p>FOR DESKTOP</p></div><h3>Tau Omega</h3><p>Installers for macOS, Windows and Linux. Use Omega 0.6.1 or later to update to Alpha 0.7.5 through Omega.</p><div class="release-version"><span data-omega-version>v0.6.4</span><span>DESKTOP</span></div><div class="release-actions"><a class="button button-outline" data-omega-download href="https://github.com/alfatreze/Tau-Omega/releases/tag/v0.6.4">Choose your installer ↗</a></div></article>
+        <article class="release-card" id="gallery-release"><div class="release-heading"><span>τ<sup>G</sup></span><p>FOR ANALOGUE POCKET</p></div><h3>Tau Gallery</h3><p>Install the Pocket core and use the desktop converter to prepare your photos.</p><div class="release-version"><span data-gallery-version>v1.0.0</span><span>POCKET CORE</span></div><div class="release-actions"><a class="button button-primary" data-gallery-download href="https://github.com/alfatreze/Tau-Gallery/releases/download/v1.0.0/alfatreze.Tau_Gallery_1.0.0_2026-11-22.zip">Download core ↓</a><a class="release-link" data-converter-download href="https://github.com/alfatreze/Tau-Gallery/releases/tag/converter-v0.3.0">Converter 0.3.0 preview ↗</a></div></article>
       </div>
     </section>
 
     <section class="experience" id="experience" aria-labelledby="experience-title">
-      <div><p class="eyebrow">A SYSTEM THAT STAYS OUT OF THE WAY</p><h2 id="experience-title">The good stuff<br>is <em>immediate.</em></h2></div>
+      <div>
+        <p class="eyebrow">TAU ALPHA / ANALOGUE POCKET</p>
+        <h2 id="experience-title">Your music.<br><em>On Pocket.</em></h2>
+        <p class="lede">A dedicated openFPGA music player for your SD-card library, with album art, hardware EQ and live visualizers.</p>
+        <a class="button button-outline" href="#alpha-setup">Set up Tau Alpha ↓</a>
+      </div>
       <div class="experience-list">
-        <article><span>01</span><h3>Press play, not setup.</h3><p>Bring a folder. Choose a card. Tau Omega shows the plan before changing a single file.</p></article>
-        <article><span>02</span><h3>Hear your whole collection.</h3><p>Browse artists, albums, tracks and playlists on the Pocket—then pick up exactly where you left off.</p></article>
-        <article><span>03</span><h3>Make the screen yours.</h3><p>Switch a palette, tune the EQ, choose a meter. Tau is built to feel personal without getting precious.</p></article>
+        <article><span>01</span><h3>Browse the collection.</h3><p>Find music by artist, album or track. Bring your M3U playlists, shuffle the library or repeat a track. Tau remembers the last track and loads it paused when you come back.</p></article>
+        <article><span>02</span><h3>Read the cover and the credits.</h3><p>Now Playing shows album art, tags and elapsed time. Long titles scroll, accented names display, and names outside the font’s coverage are transliterated while their originals are kept in the library data.</p></article>
+        <article><span>03</span><h3>Listen at your pace.</h3><p>Play MP3 and gapless FLAC from the card. MP3 has separate speed and pitch-preserving tempo controls for spoken word. FLAC runs at 1×. ReplayGain can use track or album tags to even out levels.</p></article>
+        <article><span>04</span><h3>Shape the sound and the screen.</h3><p>Halcyon EQ pairs eight loudness-matched presets with six controls and a live response curve. Choose TAU or OCEAN in light or dark mode, with four font styles and 19 accent colours.</p></article>
+        <article><span>05</span><h3>Make the meters your own.</h3><p>Seven meters ship with Tau. In Settings → Meters, press A to select or X to preview and tune the highlighted meter. Load trusted SDK packs for a catalog of up to 64 meters, each with its own saved settings. <a href="./meters.html">Try the Meter Lab ↗</a></p></article>
+        <article><span>06</span><h3>Find out what went wrong.</h3><p>About shows your version, card, library and meter settings status. Select + Start opens a support report you can capture in a screenshot. Use TAU Diagnostics for detailed Info, Check profiles and tests when troubleshooting.</p></article>
+      </div>
+    </section>
+
+    <section class="experience" id="alpha-setup" aria-labelledby="alpha-setup-title">
+      <div>
+        <p class="eyebrow">GET STARTED / TAU ALPHA</p>
+        <h2 id="alpha-setup-title">From card<br><em>to first play.</em></h2>
+        <a class="button button-outline" href="#releases">Get the core ↓</a>
+      </div>
+      <div class="experience-list">
+        <article><span>01</span><h3>Install TAU.</h3><p>Use Tau Omega, or merge the release’s Cores, Platforms and Assets folders into the root of your Pocket SD card. Keep your Saves folder and your existing music when updating.</p></article>
+        <article><span>02</span><h3>Build the library.</h3><p>Use <a href="#omega">Tau Omega</a> to sync your MP3 and FLAC files and generate the library index. If the music is already on the card, the <a href="https://github.com/alfatreze/tau-alpha-pocket-sync">TAU Library plugin</a> for Pocket Sync 7.1+ or <a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/guide/MEDIA_AND_TOOLS.md">Alpha’s command-line tools</a> can prepare it.</p></article>
+        <article><span>03</span><h3>Open TAU from Media.</h3><p>On Pocket, press Select for the library and Start for Settings. If the index is missing or unreadable, the player shows a recovery screen with a link to its built-in Help. <a href="./technical.html#pocket-controls">See Pocket controls ↗</a></p></article>
       </div>
     </section>
 
     <section class="built" id="built" aria-labelledby="built-title">
       <p class="eyebrow">BUILT FOR THE CURIOUS</p>
       <div class="built-grid"><h2 id="built-title">More feeling.<br><em>Less friction.</em></h2><div><p>Tau is a love letter to dedicated listening, but it is not nostalgia software. Under the hood, a RISC-V CPU and FPGA audio path keep playback stable while Tau’s own drawing and meter systems make the little screen feel alive.</p><a class="button button-outline" href="./technical.html">See what makes it tick <span>↗</span></a></div></div>
-      <div class="stat-grid"><div><strong>MP3 + FLAC</strong><span>music, straight from your card</span></div><div><strong>11 METERS</strong><span>movement you can feel</span></div><div><strong>LOCAL FIRST</strong><span>your library stays yours</span></div></div>
+      <div class="stat-grid"><div><strong>MP3 + FLAC</strong><span>music, straight from your card</span></div><div><a class="stat-feature-link" href="./meters.html"><strong>7 BUILT-IN METERS ↗</strong><span>Explore the Meter Lab</span></a></div><div><strong>LOCAL FIRST</strong><span>your library stays yours</span></div></div>
     </section>
 
     <section class="closing" id="start"><p class="eyebrow">THIS IS YOUR INVITATION</p><h2>Turn the volume<br><em>toward yourself.</em></h2><a class="button button-primary" href="mailto:hello@tau.system?subject=Tau%20updates">Get Tau updates <span>↗</span></a></section>
@@ -134,32 +168,56 @@ app.innerHTML = `
 
 const status = document.querySelector('#device-status');
 const releaseStatus = document.querySelector('#release-status');
-const updateRelease = (release, product) => {
-  if (!release?.assets?.length) return false;
-  const assetFor = (pattern) => release.assets.find(asset => pattern.test(asset.name));
-  if (product === 'alpha') {
-    const normal = assetFor(/TAU_(?!DIAGNOSTIC).*\.zip$/i);
-    const diagnostic = assetFor(/TAU_DIAGNOSTIC.*\.zip$/i);
-    if (!normal || !diagnostic) return false;
-    document.querySelector('[data-alpha-version]').textContent = release.tag_name;
-    document.querySelector('[data-alpha-normal]').href = normal.browser_download_url;
-    document.querySelector('[data-alpha-diagnostic]').href = diagnostic.browser_download_url;
-  } else {
-    const app = assetFor(/\.zip$/i);
-    if (!app) return false;
-    document.querySelector('[data-omega-version]').textContent = release.tag_name;
-    document.querySelector('[data-omega-download]').href = app.browser_download_url;
-    document.querySelector('[data-omega-release]').href = release.html_url;
-  }
-  return true;
-};
+const asset = (release, pattern) => release.assets.find(({ name }) => pattern.test(name))?.browser_download_url;
+const alphaNormal = /^alfatreze\.TAU_\d.*\.zip$/i;
+const alphaDiagnostic = /^alfatreze\.TAU[ _]Diagnostics?_\d.*\.zip$/i;
+const galleryCore = /^alfatreze\.Tau_Gallery_\d.*\.zip$/i;
+const stable = release => !release.draft && !release.prerelease;
+const setLink = (name, url) => { document.querySelector(`[data-${name}]`).href = url; };
+const setVersion = (name, version) => { document.querySelector(`[data-${name}-version]`).textContent = version; };
+
+async function getReleases(project) {
+  const response = await fetch(`https://api.github.com/repos/alfatreze/Tau-${project}/releases?per_page=20`, {
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+  return response.json();
+}
+
 Promise.allSettled([
-  fetch('https://api.github.com/repos/alfatreze/Tau-Alpha/releases/latest').then(response => response.ok ? response.json() : Promise.reject(response.status)),
-  fetch('https://api.github.com/repos/alfatreze/Tau-Omega/releases/latest').then(response => response.ok ? response.json() : Promise.reject(response.status))
-]).then(([alpha, omega]) => {
-  const alphaUpdated = alpha.status === 'fulfilled' && updateRelease(alpha.value, 'alpha');
-  const omegaUpdated = omega.status === 'fulfilled' && updateRelease(omega.value, 'omega');
-  releaseStatus.textContent = alphaUpdated || omegaUpdated ? 'LIVE / GITHUB RELEASE CHECK COMPLETE' : 'LOCAL BUILDS / GITHUB CHECK UNAVAILABLE';
+  getReleases('Alpha').then(releases => {
+    const release = releases.find(r => stable(r) && asset(r, alphaNormal) && asset(r, alphaDiagnostic));
+    if (!release) return false;
+    setVersion('alpha', release.tag_name);
+    setLink('alpha-normal', asset(release, alphaNormal));
+    setLink('alpha-diagnostic', asset(release, alphaDiagnostic));
+    return true;
+  }),
+  getReleases('Omega').then(releases => {
+    const release = releases.find(r => stable(r) && asset(r, /\.(dmg|msi|exe|deb|appimage)$/i));
+    if (!release) return false;
+    setVersion('omega', release.tag_name);
+    setLink('omega-download', release.html_url);
+    return true;
+  }),
+  getReleases('Gallery').then(releases => {
+    const release = releases.find(r => stable(r) && asset(r, galleryCore));
+    const converter = releases.find(r => !r.draft && r.tag_name.startsWith('converter-v') && asset(r, /\.(dmg|exe|deb|appimage)$/i));
+    if (release) {
+      setVersion('gallery', release.tag_name);
+      setLink('gallery-download', asset(release, galleryCore));
+    }
+    if (converter) {
+      setLink('converter-download', converter.html_url);
+      document.querySelector('[data-converter-download]').textContent =
+        `Converter ${converter.tag_name.slice('converter-v'.length)}${converter.prerelease ? ' preview' : ''} ↗`;
+    }
+    return Boolean(release && converter);
+  }),
+]).then(results => {
+  releaseStatus.textContent = results.every(result => result.status === 'fulfilled' && result.value)
+    ? 'Release links checked on GitHub.'
+    : 'Showing saved links where GitHub could not confirm a release.';
 });
 const audio = document.querySelector('#tau-audio');
 const tracks = {
@@ -197,11 +255,6 @@ const initialiseAnalyser = () => {
   source.connect(analyser);
   analyser.connect(audioContext.destination);
 };
-const actions = {
-  browse: ['LIBRARY / ARTISTS · ALBUMS · TRACKS', 'LIBRARY / 7180 TRACKS READY'],
-  theme: ['THEME / OCEAN · DARK', 'THEME / TAU · LIGHT']
-};
-const activeIndex = { browse: 0, theme: 0 };
 const updatePlaybackUI = () => {
   const playing = !audio.paused;
   status.textContent = playing ? `PLAYING / ${currentTrack.title}` : 'PAUSED / TAP A TO PLAY';
@@ -220,9 +273,9 @@ const togglePlayback = async () => {
 document.addEventListener('click', (event) => {
   const control = event.target.closest('[data-device-action]');
   if (!control) return;
-  const key = control.dataset.deviceAction;
-  if (key === 'play') togglePlayback();
-  else status.textContent = actions[key][activeIndex[key]++ % actions[key].length];
+  if (control.dataset.deviceAction !== 'play') return;
+  pocketModel?.press('A');
+  togglePlayback();
   document.querySelector('.device-stage').classList.add('is-active');
   window.setTimeout(() => document.querySelector('.device-stage').classList.remove('is-active'), 420);
 });
@@ -260,8 +313,9 @@ document.querySelector('#meter-select').addEventListener('change', (event) => se
 const cycleMeter = () => {
   const meters = Object.keys(meterLabels);
   const next = meters[(meters.indexOf(meterMode) + 1) % meters.length];
-  document.querySelector('#meter-select').value = next;
-  setMeter(next);
+  const select = document.querySelector('#meter-select');
+  select.value = next;
+  select.dispatchEvent(new Event('change'));
 };
 
 const canvas = document.querySelector('#pocket-canvas');
@@ -304,35 +358,7 @@ const discoSpots = [
 discoSpots.forEach((spot, index) => { spot.target = discoTargets[index]; spot.castShadow = true; spot.shadow.mapSize.set(512, 512); scene.add(spot); });
 const discoFog = new THREE.FogExp2(0x05090d, .009);
 
-const shellMaterial = new THREE.MeshPhysicalMaterial({color:0x1f2e2d, roughness:.25, metalness:.36, clearcoat:.42, clearcoatRoughness:.32});
-const controlsMaterial = new THREE.MeshPhysicalMaterial({color:0x0b1515, roughness:.26, metalness:.5, clearcoat:.24});
-const screenMaterial = new THREE.MeshPhysicalMaterial({color:0x071617, emissive:0x0adabf, emissiveIntensity:.32, roughness:.12, metalness:.1, clearcoat:1, clearcoatRoughness:.1});
-const stl = new STLLoader();
-const gltf = new GLTFLoader();
-const geometries = new Map();
-const interactiveMeshes = [];
-const getGeometry = (url) => {
-  if (!geometries.has(url)) geometries.set(url, stl.loadAsync(url));
-  return geometries.get(url);
-};
-const loadPart = async (url, material, transform = {}, action) => {
-  const geometry = await getGeometry(url);
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = true; mesh.receiveShadow = true;
-  mesh.scale.setScalar(transform.scale ?? .2);
-  mesh.rotation.set(...(transform.rotation ?? [-Math.PI / 2, 0, 0]));
-  mesh.position.set(...(transform.position ?? [0, 0, 0]));
-  (transform.parent ?? pocket).add(mesh);
-  if (action) { mesh.userData.action = action; mesh.userData.baseY = mesh.position.y; mesh.userData.press = 0; interactiveMeshes.push(mesh); }
-  return mesh;
-};
-
-const dpadGroup = new THREE.Group(); dpadGroup.position.set(-4.9,-5.2,1); dpadGroup.rotation.set(Math.PI/2,0,0); pocket.add(dpadGroup);
-const faceGroup = new THREE.Group(); faceGroup.position.set(4.9,-5.2,.8); faceGroup.rotation.set(Math.PI/2,Math.PI/4,0); pocket.add(faceGroup);
-const bottomGroup = new THREE.Group(); bottomGroup.position.set(0,-11.9,.6); bottomGroup.rotation.set(Math.PI/2,Math.PI/4,0); pocket.add(bottomGroup);
-let innerBoard;
-let hasScreenTexture = false;
+let pocketModel;
 const playerScreen = document.createElement('canvas');
 playerScreen.width = 400; playerScreen.height = 360;
 const playerContext = playerScreen.getContext('2d');
@@ -342,16 +368,16 @@ playerTexture.colorSpace = THREE.SRGBColorSpace;
 playerTexture.magFilter = THREE.NearestFilter;
 playerTexture.minFilter = THREE.NearestFilter;
 const screenTime = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-const screenAccent = () => `rgb(${scopeTint.r}, ${scopeTint.g}, ${scopeTint.b})`;
+let oceanScreen = false;
 const screenPalette = () => {
-  const { r, g, b } = scopeTint;
-  const luminance = (r * .2126 + g * .7152 + b * .0722) / 255;
+  const { r, g, b } = oceanScreen ? { r: 111, g: 211, b: 255 } : scopeTint;
   return {
     accent: `rgb(${r}, ${g}, ${b})`,
     soft: `rgba(${r}, ${g}, ${b}, .35)`,
     glow: `rgba(${r}, ${g}, ${b}, .18)`,
-    ink: luminance > .7 ? '#07100f' : '#f3faf4',
-    muted: luminance > .7 ? '#34504a' : '#a6b7b1'
+    background: oceanScreen ? '#071a2b' : '#050811',
+    ink: '#f3faf4',
+    muted: '#a6b7b1'
   };
 };
 function drawAlbumArt(context, x, y, size, palette) {
@@ -425,7 +451,7 @@ function drawPlayerMeter(context, time, palette) {
 function drawPlayerScreen(time) {
   const context = playerContext, palette = screenPalette(), { accent, ink, muted } = palette, playing = !audio.paused;
   const width = playerScreen.width, height = playerScreen.height;
-  context.fillStyle = '#050811'; context.fillRect(0, 0, width, height);
+  context.fillStyle = palette.background; context.fillRect(0, 0, width, height);
   context.strokeStyle = palette.soft; context.globalAlpha = .2; context.lineWidth = 1;
   for (let x = 0; x <= width; x += 32) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, height); context.stroke(); }
   for (let y = 0; y <= height; y += 40) { context.beginPath(); context.moveTo(0, y); context.lineTo(width, y); context.stroke(); }
@@ -448,27 +474,6 @@ function drawPlayerScreen(time) {
   playerTexture.needsUpdate = true;
 }
 
-Promise.all([
-  loadPart('/assets/pocket-sync/front.stl', shellMaterial, {rotation:[0, Math.PI, 0], position:[0,0,1.05]}),
-  loadPart('/assets/pocket-sync/back.stl', shellMaterial, {rotation:[0,0,0], position:[0,0,-1.66]}),
-  loadPart('/assets/pocket-sync/dpad.stl', controlsMaterial, {parent:dpadGroup, rotation:[-Math.PI/2,0,0]}, 'browse'),
-  ...[[[1.25,0,1.25],'play'],[[-1.25,0,1.25],'meters']].map(([position, action]) => loadPart('/assets/pocket-sync/convex-button.stl', controlsMaterial, {parent:faceGroup, position, rotation:[-Math.PI/2,0,0]}, action)),
-  ...[[[-1.25,0,-1.25],'meters'],[[1.25,0,-1.25],'theme']].map(([position, action]) => loadPart('/assets/pocket-sync/concave-button.stl', controlsMaterial, {parent:faceGroup, position, rotation:[-Math.PI/2,0,0]}, action)),
-  loadPart('/assets/pocket-sync/shoulder-button.stl', controlsMaterial, {position:[-7.3,2.8,-2.6], scale:.2, rotation:[-Math.PI/2,0,0]}),
-  loadPart('/assets/pocket-sync/shoulder-button.stl', controlsMaterial, {position:[7.3,2.8,-2.6], scale:.2, rotation:[-Math.PI/2,0,Math.PI]}),
-  loadPart('/assets/pocket-sync/power-button.stl', controlsMaterial, {position:[-8.3,5.678,-.07], scale:.2, rotation:[0,Math.PI/2,0]}),
-  loadPart('/assets/pocket-sync/volume-button.stl', controlsMaterial, {position:[-8.35,8.1,-.07], scale:.2, rotation:[0,-Math.PI/2,0]}),
-]).then(async () => {
-  const screenMask = await new THREE.TextureLoader().loadAsync('/assets/pocket-sync/screen-alpha.png');
-  const screenGlass = new THREE.Mesh(new THREE.PlaneGeometry(17.25,15.95), new THREE.MeshPhysicalMaterial({color:0x030708, alphaMap:screenMask, alphaTest:.5, clearcoat:1, clearcoatRoughness:.55, reflectivity:.3}));
-  screenGlass.position.set(0,6.8,1.1); pocket.add(screenGlass);
-  drawPlayerScreen(0);
-  screenMaterial.map = playerTexture; screenMaterial.emissiveMap = playerTexture; screenMaterial.color.set('#ffffff'); screenMaterial.emissive.set('#ffffff'); screenMaterial.emissiveIntensity = .18; screenMaterial.needsUpdate = true;
-  hasScreenTexture = true;
-  const display = new THREE.Mesh(new THREE.PlaneGeometry(160/11.5,140/11.5), screenMaterial);
-  display.position.set(0,7,1.2); pocket.add(display);
-  [[1.25,0,1.25],[0,0,0],[-1.25,0,-1.25]].forEach((position, index) => { const button = new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,1.55,12), controlsMaterial); button.position.set(...position); button.userData.action = ['previous', 'play', 'next'][index]; button.userData.baseY = button.position.y; button.userData.press = 0; interactiveMeshes.push(button); bottomGroup.add(button); });
-});
 
 const pocketSyncColours = {
   black:'#000000',white:'#f5f5f5',glow:'#a3c38a',indigo:'#504c89',red:'#872b2a',green:'#068a64',blue:'#445a99',yellow:'#e3af2d',pink:'#ee8db7',orange:'#ec9f4a',silver:'#d0cdcc',
@@ -516,7 +521,6 @@ mountCustomControls();
 let renderMode = 'studio';
 let lightingMode = 'gallery';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const materialMeshes = () => [shellMaterial, controlsMaterial, screenMaterial];
 const applyRenderMode = (quiet = false) => {
   const modes = {
     studio: { pixelRatio: 2, tone: THREE.ACESFilmicToneMapping, exposure: 1.05, shadows: true, shadowType: THREE.PCFSoftShadowMap, shellRoughness: .3, controlRoughness: .28, clearcoat: .3, wireframe: false },
@@ -530,9 +534,25 @@ const applyRenderMode = (quiet = false) => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, renderPixelRatio));
   renderer.toneMapping = mode.tone; renderer.toneMappingExposure = mode.exposure;
   renderer.shadowMap.enabled = mode.shadows; renderer.shadowMap.type = mode.shadowType;
-  shellMaterial.roughness = mode.shellRoughness; controlsMaterial.roughness = mode.controlRoughness;
-  shellMaterial.clearcoat = controlsMaterial.clearcoat = mode.clearcoat;
-  [shellMaterial, controlsMaterial].forEach(material => { material.wireframe = mode.wireframe; material.needsUpdate = true; });
+  const colour = document.querySelector('#pocket-colour').value;
+  const translucent = colour.startsWith('trans_');
+  const metallic = colour.startsWith('aluminium_') || colour === 'silver';
+  pocketModel?.finishMaterials.forEach(material => {
+    const cap = pocketModel.capMaterials.has(material);
+    material.color.set(pocketSyncColours[colour]);
+    if (cap) material.color.multiplyScalar(translucent ? .65 : .82);
+    material.roughness = translucent && renderMode === 'studio' ? .13 : mode.shellRoughness;
+    material.clearcoat = mode.clearcoat;
+    material.transmission = translucent ? (renderMode === 'glass' ? .98 : cap ? .78 : .88) : 0;
+    material.thickness = translucent ? 1.25 : 0;
+    material.attenuationColor.set(translucent ? pocketSyncColours[colour] : '#ffffff');
+    material.attenuationDistance = 6;
+    material.metalness = metallic ? .9 : 0;
+    material.emissive.set(colour === 'glow' ? pocketSyncColours[colour] : '#000000');
+    material.emissiveIntensity = .2;
+    material.wireframe = mode.wireframe;
+    material.needsUpdate = true;
+  });
   if (!quiet) status.textContent = `RENDER / ${renderMode.replaceAll('_', ' ').toUpperCase()}`;
 };
 const setLight = (light, color, intensity, position) => { light.color.set(color); light.intensity = intensity; light.position.set(...position); };
@@ -563,25 +583,9 @@ const applyLightingMode = (quiet = false) => {
   }
   if (!quiet) status.textContent = `LIGHT / ${lightingMode === 'disco' ? 'DISCO STROBE + FOG' : lightingMode.toUpperCase()}`;
 };
-const applyPocketColour = async (colour, quiet = false) => {
-  const isTransparent = colour.startsWith('trans_'); const isAluminium = colour.startsWith('aluminium_');
-  const configureFinish = (material) => {
-    material.color.set(pocketSyncColours[colour]); material.emissive.set(pocketSyncColours[colour]); material.emissiveIntensity = colour === 'glow' ? .7 : 0;
-    // Use Three's transmission path for Pocket shells. Mixing that path with
-    // ordinary alpha blending makes the front/back STL shells sort differently
-    // as the model turns, which is the source of the crawling transparent edges.
-    material.transmission = isTransparent ? .92 : 0; material.transparent = false; material.opacity = 1; material.ior = isAluminium ? 1.36 : 1.46;
-    material.metalness = isAluminium ? 1 : colour === 'silver' ? .8 : 0;
-    material.roughness = isTransparent ? (colour === 'trans_green' ? .22 : .16) : isAluminium ? .5 : .3;
-    material.clearcoat = isTransparent ? .65 : isAluminium ? 0 : .25; material.clearcoatRoughness = isTransparent ? .24 : .5;
-    material.thickness = isTransparent ? .65 : 0; material.envMapIntensity = isAluminium ? 1 : isTransparent ? .8 : .5; material.needsUpdate = true;
-  };
-  configureFinish(shellMaterial); configureFinish(controlsMaterial);
+const applyPocketColour = (colour, quiet = false) => {
   const tint = new THREE.Color(pocketSyncColours[colour]);
   scopeTint = { r: Math.round(tint.r * 255), g: Math.round(tint.g * 255), b: Math.round(tint.b * 255) };
-  if (!hasScreenTexture) { screenMaterial.color.set('#ffffff'); screenMaterial.emissive.set('#ffffff'); } screenMaterial.emissiveIntensity = hasScreenTexture ? .18 : .24;
-  if (isTransparent && !innerBoard) { const model = await gltf.loadAsync('/assets/pocket-sync-board.glb'); innerBoard = model.scene; innerBoard.scale.set(6,6,6); innerBoard.rotation.set(Math.PI/2,0,0); innerBoard.position.set(0,-.1,-.4); pocket.add(innerBoard); }
-  if (innerBoard) innerBoard.visible = isTransparent;
   document.querySelector('#pocket-colour').value = colour;
   applyRenderMode(true); applyLightingMode(true);
   if (!quiet) status.textContent = `FINISH / ${colour.replaceAll('_',' ').toUpperCase()}`;
@@ -592,29 +596,100 @@ document.querySelector('#light-select').addEventListener('change', (event) => { 
 applyRenderMode(true); applyLightingMode(true);
 applyPocketColour('trans_green', true);
 
-const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2();
-let dragging = false, previousX = 0, dragDistance = 0, targetRotation = -.52;
-const dpadPress = { x: 0, y: 0, amount: 0 };
-const triggerPress = (mesh, event) => {
-  mesh.userData.press = 1;
-  if (mesh.userData.action !== 'browse') return;
-  const bounds = canvas.getBoundingClientRect();
-  const origin = dpadGroup.getWorldPosition(new THREE.Vector3()).project(camera);
-  const centreX = bounds.left + (origin.x + 1) * bounds.width / 2;
-  const centreY = bounds.top + (-origin.y + 1) * bounds.height / 2;
-  const dx = event.clientX - centreX, dy = event.clientY - centreY;
-  const magnitude = Math.max(1, Math.hypot(dx, dy));
-  dpadPress.x = dx / magnitude; dpadPress.y = dy / magnitude; dpadPress.amount = 1;
-  const direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy > 0 ? 'DOWN' : 'UP');
-  if (direction === 'LEFT') changeTrack(-1);
-  else if (direction === 'RIGHT') changeTrack(1);
-  else changeVolume(direction === 'UP' ? 1 : -1);
+loadHeroPocket(playerTexture).then(model => {
+  pocketModel = model;
+  model.scene.scale.setScalar(200);
+  pocket.add(model.scene);
+  applyRenderMode(true);
+  drawPlayerScreen(0);
+}).catch(error => {
+  console.error('Pocket model failed to load', error);
+  status.textContent = 'The Pocket preview could not load. Refresh to try again.';
+});
+
+const pocketActions = {
+  play: togglePlayback,
+  pause: () => { audio.pause(); updatePlaybackUI(); },
+  previous: () => changeTrack(-1),
+  next: () => changeTrack(1),
+  left: () => changeTrack(-1),
+  right: () => changeTrack(1),
+  up: () => changeVolume(1),
+  down: () => changeVolume(-1),
+  louder: () => changeVolume(1),
+  quieter: () => changeVolume(-1),
+  meter: cycleMeter,
+  theme: () => {
+    oceanScreen = !oceanScreen;
+    status.textContent = `SCREEN THEME / ${oceanScreen ? 'OCEAN' : 'TAU'}`;
+  },
 };
-canvas.addEventListener('pointerdown', (event) => { dragging=true; previousX=event.clientX; dragDistance=0; canvas.setPointerCapture(event.pointerId); });
-canvas.addEventListener('pointermove', (event) => { if(dragging){ targetRotation += (event.clientX - previousX) * .012; previousX = event.clientX; }});
-canvas.addEventListener('pointermove', (event) => { if(dragging) dragDistance += Math.abs(event.movementX); });
-canvas.addEventListener('pointerup', (event) => { dragging=false; if(dragDistance > 7) return; const bounds = canvas.getBoundingClientRect(); pointer.set(((event.clientX-bounds.left)/bounds.width)*2-1, -((event.clientY-bounds.top)/bounds.height)*2+1); raycaster.setFromCamera(pointer,camera); const hit = raycaster.intersectObjects(interactiveMeshes,false)[0]; if(hit?.object.userData.action){ const key=hit.object.userData.action; triggerPress(hit.object, event); if(key === 'play') togglePlayback(); else if(key === 'previous') changeTrack(-1); else if(key === 'next') changeTrack(1); else if(key === 'meters') cycleMeter(); else if(key !== 'browse') status.textContent = actions[key][activeIndex[key]++ % actions[key].length]; }});
-function resize(){ const rect=canvas.getBoundingClientRect(); renderer.setSize(rect.width,rect.height,false); camera.aspect=rect.width/rect.height; camera.updateProjectionMatrix(); const dpr=Math.min(window.devicePixelRatio,2); scopeCanvas.width=Math.round(rect.width*dpr); scopeCanvas.height=Math.round(rect.height*dpr); scopeContext.setTransform(dpr,0,0,dpr,0,0); }
+const shortcuts = new Map([
+  [' ', ['A', 'play']], ['x', ['X', 'meter']], ['y', ['Y', 'theme']],
+  ['ArrowLeft', ['D-pad', 'left']], ['ArrowRight', ['D-pad', 'right']],
+  ['ArrowUp', ['D-pad', 'up']], ['ArrowDown', ['D-pad', 'down']],
+]);
+canvas.addEventListener('keydown', event => {
+  const shortcut = shortcuts.get(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+  if (!shortcut || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  const [name, action] = shortcut;
+  if (event.repeat && name !== 'D-pad') return;
+  pocketModel?.press(name, name === 'D-pad' ? action : undefined);
+  pocketActions[action]();
+});
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let gesture = null;
+let targetRotation = -.52;
+function pickControl(event) {
+  if (!pocketModel) return null;
+  const rect = canvas.getBoundingClientRect();
+  pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+  raycaster.setFromCamera(pointer, camera);
+  return pocketModel.pick(raycaster);
+}
+canvas.addEventListener('pointerdown', event => {
+  if (gesture || event.button !== 0) return;
+  const hit = pickControl(event);
+  gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, rotation: targetRotation, hit, turning: false };
+  if (hit) pocketModel.press(hit.control.name, hit.direction, true);
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const dx = event.clientX - gesture.x;
+  if (!gesture.turning && Math.hypot(dx, event.clientY - gesture.y) <= 7) return;
+  gesture.turning = true;
+  if (gesture.hit) gesture.hit.control.held = false;
+  targetRotation = gesture.rotation + dx * .012;
+});
+function finishGesture(event) {
+  if (gesture?.id !== event.pointerId) return;
+  const { hit, turning, x, y } = gesture;
+  gesture = null;
+  if (!hit) return;
+  hit.control.held = false;
+  const rect = canvas.getBoundingClientRect();
+  const inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+    event.clientY >= rect.top && event.clientY <= rect.bottom;
+  if (event.type === 'pointerup' && inside && !turning && Math.hypot(event.clientX - x, event.clientY - y) <= 7) {
+    pocketActions[hit.action]();
+  }
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, finishGesture);
+function resize() {
+  const { width, height } = canvas.getBoundingClientRect();
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.position.y = window.matchMedia('(max-width: 800px)').matches ? -1.05 : .45;
+  camera.updateProjectionMatrix();
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  scopeCanvas.width = Math.round(width * dpr);
+  scopeCanvas.height = Math.round(height * dpr);
+  scopeContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
 window.addEventListener('resize',resize); resize();
 function drawMirroredBars(time, width, height, playing, energy, r, g, b) {
   const baseline = height * .79;
@@ -702,7 +777,9 @@ function drawScope(time) {
   drawTrace(smoothedScope, playing ? .8 : .48);
   scopeContext.shadowBlur = 0;
 }
+let previousFrameTime = 0;
 function animate(time){
+  const frameDelta = Math.min((time - previousFrameTime) / 1000, .1); previousFrameTime = time;
   if (lightingMode === 'disco' && !reducedMotion) {
     const orbit = time * .00072;
     const strobe = Math.pow(Math.max(0, Math.sin(time * .014)), 12);
@@ -719,8 +796,9 @@ function animate(time){
     discoSpots[0].intensity = 4 + crossLight * 42;
     discoSpots[1].intensity = 4 + crossLight * 36;
   }
-  pocket.rotation.y += (targetRotation-pocket.rotation.y)*.065; pocket.rotation.x = -.1 + Math.sin(time*.00045)*.015; pocket.position.y = Math.sin(time*.001)*.3;
-  interactiveMeshes.forEach(mesh => { mesh.userData.press *= .78; mesh.position.y = mesh.userData.baseY - mesh.userData.press * .42; });
-  dpadPress.amount *= .8; dpadGroup.rotation.x = Math.PI / 2 + dpadPress.y * dpadPress.amount * .13; dpadGroup.rotation.z = -dpadPress.x * dpadPress.amount * .13;
+  pocket.rotation.y += (targetRotation - pocket.rotation.y) * (reducedMotion ? 1 : .065);
+  pocket.rotation.x = -.1 + (reducedMotion ? 0 : Math.sin(time * .00045) * .015);
+  pocket.position.y = reducedMotion ? 0 : Math.sin(time * .001) * .3;
+  pocketModel?.update(frameDelta);
   drawScope(time); drawPlayerScreen(time); renderer.render(scene,camera); requestAnimationFrame(animate);
 } requestAnimationFrame(animate);

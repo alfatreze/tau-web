@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Preview the seven Tau Alpha meters, download packages, and submit your own visualizer.">
+    <title>Meter Lab — Tau</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Tau home">τ<span>tau</span></a>
+      <nav aria-label="Meter Lab"><a href="#packages">Meters</a><a href="#submit">Submit</a><a href="./technical.html">Specifications</a></nav>
+      <a class="nav-cta" href="./#releases">Get Tau ↗</a>
+    </header>
+    <main class="meter-page">
+      <section class="meter-intro" id="preview" aria-labelledby="meter-title">
+        <div>
+          <p class="eyebrow">TAU ALPHA / VISUALIZERS</p>
+          <h1 id="meter-title">Meter <em>Lab.</em></h1>
+          <p class="lede">See how Tau draws sound. Explore the visualizers that ship on Pocket, or build one of your own.</p>
+          <div class="meter-actions"><a class="button button-primary" href="#packages">Browse meters ↓</a></div>
+        </div>
+        <figure class="meter-feature">
+          <span class="meter-preview-caption">Factory presets</span>
+          <div class="meter-frame">
+            <canvas id="featured-meter" width="400" height="323" aria-hidden="true"></canvas>
+            <p class="meter-preview-status" id="meter-preview-status">Loading preview…</p>
+          </div>
+          <figcaption id="featured-label">Layered Wave</figcaption>
+        </figure>
+      </section>
+      <section class="meter-section meter-packages" id="packages" aria-labelledby="packages-title">
+        <div class="meter-packages-head">
+          <div><p class="eyebrow">OFFICIAL PACKAGES</p><h2 id="packages-title">Seven ways to listen.</h2><p>Hover, focus or tap a preview to see it move. Each meter ships with Tau Alpha and is available as a standalone download.</p></div>
+          <div class="meter-links"><a href="./meter-lab/meter_lab.html">Open the full editor ↗</a><a href="https://github.com/alfatreze/tau-alpha-meter-sdk/blob/main/docs/ON_A_POCKET.md">Installation guide ↗</a><button type="button" id="pause-previews" hidden>Pause previews</button></div>
+        </div>
+        <ul class="meter-catalog" id="meter-catalog"></ul>
+      </section>
+      <section class="meter-section" id="submit" aria-labelledby="submit-title">
+        <div>
+          <p class="eyebrow">FOR METER MAKERS</p><h2 id="submit-title">Bring your own meter.</h2>
+          <p>Start with the <a href="https://github.com/alfatreze/tau-alpha-meter-sdk/blob/main/docs/GETTING_STARTED.md">SDK template and guide ↗</a>. Run conformance and generate a preview locally before sharing your work.</p>
+          <pre><code>python3 tau-meter test your-meter.tmeter --preview preview.png</code></pre>
+          <p>Meter packages contain native code that runs with player access on Pocket. Install packages only from authors you trust.</p>
+        </div>
+        <form class="meter-form" id="meter-submit">
+          <h3>Prepare a meter submission</h3>
+          <label for="meter-file">Local package check</label>
+          <input id="meter-file" type="file" accept=".tmeter">
+          <p id="meter-check" role="status">Checks archive structure locally. The browser does not execute your package or upload it.</p>
+          <label for="meter-name">Meter name</label>
+          <input id="meter-name" required maxlength="80">
+          <label for="meter-source">Public source URL</label>
+          <input id="meter-source" type="url" required pattern="https://.+" placeholder="https://…">
+          <label for="meter-license">License</label>
+          <input id="meter-license" required maxlength="80" placeholder="e.g. MIT">
+          <label for="meter-notes">Test results and package or preview links</label>
+          <textarea id="meter-notes" required maxlength="1200" rows="4" placeholder="Include the SDK result, any Pocket testing, and a link to the .tmeter file."></textarea>
+          <button type="submit" class="button button-primary">Continue to GitHub ↗</button>
+          <p>Review and post the draft on GitHub. Submissions are candidates for review.</p>
+        </form>
+      </section>
+    </main>
+    <footer><a class="brand" href="./" aria-label="Tau home">τ<span>tau</span></a><span>METER LAB</span><a href="./meter-lab/LICENSE">LAB LICENSE ↗</a></footer>
+    <script type="module" src="/src/meters.js"></script>
+  </body>
+</html>

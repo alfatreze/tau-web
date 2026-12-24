@@ -1,0 +1,352 @@
+{
+  "version": 2,
+  "revision": "3.0-battery-shell",
+  "units": "metres (source dimensions in millimetres)",
+  "front": "+Z",
+  "up": "+Y",
+  "envelope_mm": [
+    88,
+    149,
+    22
+  ],
+  "status": "Fusion-derived exterior; photo-estimated separable battery shell and visual interior",
+  "parts": [
+    {
+      "name": "Shell_Front",
+      "kind": "shell",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        0.03
+      ]
+    },
+    {
+      "name": "Shell_Rear",
+      "kind": "shell",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        -0.03
+      ]
+    },
+    {
+      "name": "Battery_Cover",
+      "kind": "shell",
+      "action": null,
+      "explode_m": [
+        0,
+        -0.024,
+        -0.045
+      ],
+      "dimension_status": "photo-estimated; tray footprint not measured"
+    },
+    {
+      "name": "Main_PCB",
+      "kind": "internal",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        -0.003
+      ]
+    },
+    {
+      "name": "Control_Membranes",
+      "kind": "internal",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        0.009000000000000001
+      ]
+    },
+    {
+      "name": "Button_A",
+      "kind": "control",
+      "action": "play",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "Button_B",
+      "kind": "control",
+      "action": "meters",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "Button_X",
+      "kind": "control",
+      "action": "meters",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "Button_Y",
+      "kind": "control",
+      "action": "theme",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "DPad_Pivot",
+      "kind": "control",
+      "action": "browse",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "Button_Select",
+      "kind": "control",
+      "action": "previous",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "Button_Analogue",
+      "kind": "control",
+      "action": "play",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "Button_Start",
+      "kind": "control",
+      "action": "next",
+      "explode_m": [
+        0.0,
+        0.0,
+        0.038
+      ]
+    },
+    {
+      "name": "Button_Power",
+      "kind": "control",
+      "action": "power",
+      "explode_m": [
+        -0.012,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Button_Volume_Up",
+      "kind": "control",
+      "action": "volume-up",
+      "explode_m": [
+        -0.012,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Button_Volume_Down",
+      "kind": "control",
+      "action": "volume-down",
+      "explode_m": [
+        -0.012,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_PCB",
+      "kind": "internal",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.004,
+        -0.018000000000000002
+      ]
+    },
+    {
+      "name": "Shoulder_L_Pivot",
+      "kind": "control",
+      "action": "previous",
+      "explode_m": [
+        -0.009000000000000001,
+        0.004,
+        -0.018000000000000002
+      ]
+    },
+    {
+      "name": "Shoulder_R_Pivot",
+      "kind": "control",
+      "action": "next",
+      "explode_m": [
+        0.009000000000000001,
+        0.004,
+        -0.018000000000000002
+      ]
+    },
+    {
+      "name": "Port_Assembly",
+      "kind": "internal",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        -0.003
+      ]
+    },
+    {
+      "name": "Cartridge_Connector",
+      "kind": "internal",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.005,
+        -0.014
+      ]
+    },
+    {
+      "name": "Battery",
+      "kind": "internal",
+      "action": null,
+      "explode_m": [
+        0.0,
+        -0.004,
+        -0.029
+      ]
+    },
+    {
+      "name": "Display_Flex",
+      "kind": "internal",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        0.001
+      ]
+    },
+    {
+      "name": "LCD_Module",
+      "kind": "display",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        0.042
+      ]
+    },
+    {
+      "name": "Screen_Bezel",
+      "kind": "display",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        0.048
+      ]
+    },
+    {
+      "name": "Screen_Content",
+      "kind": "screen",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        0.048
+      ]
+    },
+    {
+      "name": "Screen_Glass",
+      "kind": "glass",
+      "action": null,
+      "explode_m": [
+        0.0,
+        0.0,
+        0.053
+      ]
+    }
+  ],
+  "source": {
+    "document": "Analogue Pocket",
+    "format": "Fusion 360",
+    "source_export": "outputs/pocket-fusion/manual-fusion-export/fusion-export.json",
+    "dimensions_mm": {
+      "width": 88,
+      "height": 149,
+      "front_depth": 11,
+      "rear_depth": 11,
+      "rear_cover_side_inset": 1.1,
+      "shell_wall": 2,
+      "lens_thickness": 0.9998,
+      "front_edge_radius": 0.4,
+      "button_edge_radius": 0.4,
+      "top_radius": 1.84691,
+      "bottom_radius": 6.09699,
+      "rear_edge_radius": 2.4,
+      "rear_top_edge_radius": 0.5,
+      "volume_height": 10.5,
+      "volume_gap": 0.35,
+      "volume_outer_radius": 2.2,
+      "volume_seam_radius": 0.15,
+      "rear_screw_x": [
+        -32.54,
+        32.54
+      ],
+      "rear_screw_y": [
+        -2.6,
+        -65.49
+      ],
+      "microSD_y": 33.50073,
+      "bottom_ports_x": {
+        "Link": -14.5,
+        "USB_C": 0,
+        "LED": 11.2,
+        "IR": 16.4,
+        "audio": 24.9
+      }
+    },
+    "updated_parts": [
+      "front and rear housing",
+      "cartridge shelf",
+      "power and volume caps",
+      "rear screws",
+      "Link, USB-C and audio connector inserts",
+      "bottom port openings",
+      "side microSD opening"
+    ],
+    "limitations": "The interactive PCB, screen, glass, face controls, and remaining small components are retained from the earlier Three.js reconstruction. LED/IR insert geometry and microSD depth remain estimated."
+  },
+  "battery_shell_estimate_mm": {
+    "outer_footprint": [
+      74,
+      68
+    ],
+    "cell_well": [
+      57,
+      45
+    ],
+    "status": "visual estimate; not manufacturing dimensions",
+    "references": [
+      "user supplied teardown photograph",
+      "iFixit battery-shell guide"
+    ]
+  },
+  "triangles": 163268
+}

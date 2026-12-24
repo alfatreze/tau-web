@@ -1,0 +1,49 @@
+{
+  "component": "Battery_Cover_Shell_Polycarbonate",
+  "units": "mm",
+  "estimated_envelope": {
+    "width": 82.6,
+    "bottom_y": -73.493,
+    "top_y": 13.5,
+    "plate_thickness": 1.2
+  },
+  "estimated_outline_radii": {
+    "lower_corners": 6,
+    "upper_corners": 2
+  },
+  "measured_dxf_side_return": {
+    "source": "../../outputs/pocket-fusion/Guide-Right-mm.dxf",
+    "polyline": 10,
+    "start": [
+      -68.697,
+      -10.998
+    ],
+    "end": [
+      -73.493,
+      -6.202
+    ]
+  },
+  "estimated_molded_edge_fillet": 0.42,
+  "estimated_battery_seat": {
+    "width": 60,
+    "height": 64,
+    "center_y": -35
+  },
+  "construction": [
+    "partial lower-rear shell ending at the lower shoulder/button band",
+    "rounded perimeter edge detail",
+    "DXF-traced 4.8 mm lower return in side view",
+    "four screw clearances with softened edges",
+    "two upper hook tabs",
+    "low battery-cell retaining rails and end catches",
+    "small bottom cable clearance"
+  ],
+  "sources": [
+    "User supplied Guide-Left-mm.dxf and Guide-Right-mm.dxf",
+    "User supplied rear cover/battery drawing",
+    "User supplied fully disassembled shell photo",
+    "User supplied inner-shell teardown photos"
+  ],
+  "confidence": "rear side return is taken from the guide DXF; panel planform radii, wall and hidden clearances remain approximate",
+  "review_rule": "Use the supplied guide DXFs as geometry authority; Fusion is only a secondary check. Pass both side views and rear/top/bottom views using outputs/pocket-fusion/REAR-SHELL-REFERENCE-CHECKLIST.md"
+}

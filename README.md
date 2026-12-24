@@ -16,6 +16,12 @@ npm run build
 npm run preview
 ```
 
+## Meter Lab
+
+Open `meters.html` through the development server or deployed site to see rotating factory presets and preview Tau Alpha's seven built-in meters. The grid links to the official `.tmeter` packages, the full editor and the submission form. The package check inspects the ZIP directory locally. Use the [Meter SDK](https://github.com/alfatreze/tau-alpha-meter-sdk) for conformance and custom-meter rendering.
+
+The browser lab is a separately distributed copy from Tau Alpha commit `2db914940caf64e78f8e7ab3ca9249bca3fa1119`. Its upstream license and provenance manifest are in [public/meter-lab](public/meter-lab/). Standalone meter downloads link to the upstream catalog and retain the terms inside each package.
+
 ## Publishing with GitHub Pages
 
 The `main` branch deploys automatically through GitHub Actions. In the repository settings, open **Pages** and set the build and deployment source to **GitHub Actions**. Once the first workflow finishes, the site is available at `https://alfatreze.github.io/tau-web/`.
@@ -60,3 +66,19 @@ These are credited because they contribute to or inform the **Tau hardware produ
 The ZIP files under `public/downloads/` are separate Tau Alpha and Tau Omega product releases, **not part of the website's MIT grant**. The Alpha project has mixed component terms—including RPSL, OFL, APF, and MIT notices—in addition to its own MIT code; its [NOTICE](https://github.com/alfatreze/Tau-Alpha/blob/main/NOTICE.md) and [third-party attributions](https://github.com/alfatreze/Tau-Alpha/blob/main/docs/ATTRIBUTIONS.md) explain those boundaries. Tau Omega's Cargo workspace declares **MIT OR Apache-2.0** for its packages. The currently linked release archives do not visibly include license/notice files; confirm the release packaging and include the applicable notices before redistributing those binaries. Check each product's own source notices before reusing or redistributing its archive.
 
 The source project and public upstream links are given so that license terms remain discoverable. This README is a provenance summary, not legal advice or a substitute for the full license texts. No endorsement by the listed third-party authors is implied.
+
+## Homepage Pocket assembly
+
+The hero loads the December 1, 2026 Analogue Pocket Assembly body export, with a live LCD and animated button controls. See the [asset notes and license](public/assets/pocket-assembly/README.md).
+
+## Pocket model v2 workbench
+
+The model lab loads `public/assets/pocket-v2/pocket-v2.glb`, an editable visual reconstruction with independent controls and display layers. Visit `/model-lab.html` to inspect opaque/translucent finishes, reversible assembly explosion, three screen-cover treatments, interactive canvas content, UV calibration, and local video textures.
+
+Blender source, previews, part metadata, accuracy limits and references are in [`public/assets/pocket-v2/`](public/assets/pocket-v2/README.md). The reconstruction's small dimensions and internal component layout are estimates; it is not a manufacturing model. The legacy Pocket Sync licensing table above describes the retained legacy assets, not this newly authored assembly.
+
+Rebuild with Blender using `tools/build-pocket.py`; verify the exported contract with `node tools/check-pocket.mjs`, then run `npm run build`.
+
+### Fusion exterior refresh (2.8)
+
+The Fusion export remains one input to the workbench, but it is not authoritative where it conflicts with Analogue's user-guide drawings. `outputs/pocket-fusion/Guide-Left-mm.dxf`, `Guide-Right-mm.dxf` and `Guide-Rear-mm.dxf` now take priority for shell silhouettes and rear-cover geometry. The GLB's upper rear depth and battery-cover lower return are rebuilt from the metric side profiles; other Fusion-derived parts and estimated internals remain under review. See the asset-level README and `manifest.json` for scope and remaining limits.

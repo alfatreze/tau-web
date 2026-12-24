@@ -1,0 +1,132 @@
+{
+  "component": "Shell_Rear_Shell_Polycarbonate",
+  "units": "mm",
+  "left_dxf": {
+    "file": "Guide-Left-mm.dxf",
+    "polyline": 13
+  },
+  "right_dxf": {
+    "file": "Guide-Right-mm.dxf",
+    "polyline": 10
+  },
+  "upper_return_profile": [
+    {
+      "depth": -11.0014884,
+      "height": 18.136459
+    },
+    {
+      "depth": -10.9788771,
+      "height": 18.4731757
+    },
+    {
+      "depth": -10.913004,
+      "height": 18.796044
+    },
+    {
+      "depth": -10.8068105,
+      "height": 19.1021228
+    },
+    {
+      "depth": -10.663238,
+      "height": 19.3884705
+    },
+    {
+      "depth": -10.4852277,
+      "height": 19.6521458
+    },
+    {
+      "depth": -10.275721,
+      "height": 19.8902075
+    },
+    {
+      "depth": -10.0376593,
+      "height": 20.0997142
+    },
+    {
+      "depth": -9.773984,
+      "height": 20.2777245
+    },
+    {
+      "depth": -9.4876363,
+      "height": 20.421297
+    },
+    {
+      "depth": -9.1815576,
+      "height": 20.5274905
+    },
+    {
+      "depth": -8.8586892,
+      "height": 20.5933636
+    },
+    {
+      "depth": -8.5219725,
+      "height": 20.6159749
+    },
+    {
+      "depth": -2.6940195,
+      "height": 20.6159749
+    },
+    {
+      "depth": -2.6270102,
+      "height": 20.6114535
+    },
+    {
+      "depth": -2.5627151,
+      "height": 20.5982848
+    },
+    {
+      "depth": -2.5017275,
+      "height": 20.5770621
+    },
+    {
+      "depth": -2.4446406,
+      "height": 20.5483787
+    },
+    {
+      "depth": -2.3920477,
+      "height": 20.512828
+    },
+    {
+      "depth": -2.3445422,
+      "height": 20.4710032
+    },
+    {
+      "depth": -2.3027175,
+      "height": 20.4234978
+    },
+    {
+      "depth": -2.2671668,
+      "height": 20.3709049
+    },
+    {
+      "depth": -2.2384834,
+      "height": 20.313818
+    },
+    {
+      "depth": -2.2172607,
+      "height": 20.2528303
+    },
+    {
+      "depth": -2.204092,
+      "height": 20.1885352
+    },
+    {
+      "depth": -2.1995706,
+      "height": 20.121526
+    },
+    {
+      "depth": -1.7996486,
+      "height": 19.4162092
+    },
+    {
+      "depth": 0,
+      "height": 19.405
+    }
+  ],
+  "rear_shell_height_bounds_m": {
+    "min": -0.07450000196695328,
+    "max": 0.020564531907439232
+  },
+  "method": "clip rear-shell mesh at the traced upper shoulder contour",
+  "fusion_used_as_authority": false
+}

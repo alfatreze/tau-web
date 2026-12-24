@@ -1,0 +1,18 @@
+{
+  "assemblies": 27,
+  "controls": 13,
+  "meshes": 72,
+  "triangles": 163024,
+  "bytes": 6377444,
+  "envelopeWithControls_m": [
+    0.08885000213235617,
+    0.149,
+    0.02209999989034335
+  ],
+  "screen_m": [
+    0.0660799965262413,
+    0.05946999881416559,
+    0
+  ],
+  "checks": "names, units, display ratio/UVs, finite vertices, control isolation, explosion restoration, glass modes, transmission, button clearances/retainers, shallow cap profiles, independent volume keys, Fusion bottom-port throat raycasts and ordering, Fusion connector inserts, microSD clearance, rear cartridge closure, mirrored rear screws, side profiles, shell seam, bonded lens contact and orthographic front/rear/left/right/top/bottom views"
+}

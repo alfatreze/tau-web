@@ -1,0 +1,62 @@
+{
+  "source": "latest Fusion fusion-export.json parameter table",
+  "units": "mm",
+  "screen": {
+    "active_mm": [
+      67.82312000000002,
+      61.04990000000001
+    ],
+    "center_y_mm": 34.29694,
+    "active_z_mm": 10.95,
+    "lens_mm": [
+      84.74693,
+      77.14842
+    ],
+    "glass_z_mm": [
+      11.05,
+      12.049800000000001
+    ]
+  },
+  "face_button_centres_mm": {
+    "Button_A": [
+      33.402570000000004,
+      -25.484120000000004
+    ],
+    "Button_B": [
+      24.887870000000003,
+      -33.99882
+    ],
+    "Button_X": [
+      24.887870000000003,
+      -16.969420000000007
+    ],
+    "Button_Y": [
+      16.373170000000002,
+      -25.484120000000004
+    ]
+  },
+  "dpad_center_mm": [
+    -26.909290000000002,
+    -25.484120000000004
+  ],
+  "menu_centres_mm": {
+    "Select": [
+      -7.998440000000001,
+      -60.484550000000006
+    ],
+    "Analogue": [
+      0,
+      -60.484550000000006
+    ],
+    "Start": [
+      7.998440000000001,
+      -60.484550000000006
+    ]
+  },
+  "shoulder_dimensions_mm": {
+    "width": 11.495940000000001,
+    "height": 6.602350000000001,
+    "depth": 8.8
+  },
+  "note": "Fusion shell and exported side-control meshes remain source geometry. Missing face controls and screen solids are retained as separate interactive meshes but transformed to the same exported Fusion datums."
+}
