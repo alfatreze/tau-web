@@ -1,7 +1,7 @@
 // The Pocket's SD card in the browser. Based on Pocket World's card code (same author): choose, recognise and remember a card, then read and write only TAU's own files.
 import { same, sha256 } from './bytes.js';
 
-export const CORE = 'alfatreze.TAU', COMMON = 'Assets/tau/common/', BIN = COMMON + 'tau-meters.bin', ASSETS = COMMON + 'tau-assets.bin', PACKS = `Assets/tau/${CORE}/tau-packs.bin`, PRESETS = COMMON + 'tau-presets/';
+export const CORE = 'alfatreze.TAU', COMMON = 'Assets/tau/common/', BIN = COMMON + 'tau-meters.bin', PACKS = `Assets/tau/${CORE}/tau-packs.bin`, PRESETS = COMMON + 'tau-presets/';
 export const supported = () => typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 
 const store = fn => new Promise((ok, no) => {

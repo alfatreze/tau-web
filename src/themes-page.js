@@ -1,34 +1,24 @@
 import { h, $, api, save, problemsList } from './site/dom.js';
 import { player, paint } from './player/live.js';
-import { show } from './player/views.js';
-import { accents } from './site/accents.js';
-import { BUILTIN, MAX_THEMES, previewFile, problems, clean, toCode } from './card/themes.js';
-import { install } from './site/installer.js';
+import { show, NEXT } from './player/views.js';
+import { BUILTIN, POLS, problems, unreadable, clean, text, fileName, toCode } from './theme/theme.js';
+import { own, wear } from './theme/player.js';
 import { submitForm } from './site/submit.js';
-import starters from './data/starter-themes.json' with { type: 'json' };
 
-let accent = 1, s, busy; const cards = [], picked = new Map(), bar = $('#picks');
-const text = t => JSON.stringify(clean(t), null, 1) + '\n', fileName = t => `${t.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
-function draw(c) { s.themes(previewFile(c.theme)); for (const m of [0, 1]) { s.theme(BUILTIN.length, m, accent); s.run(700); paint(c.canvas[m], s); } }
-async function drawAll() { if (!s) { s = await player(); show(s, 'nowplaying'); s.run(1500); } const mine = busy = {}; for (const c of cards) { if (busy !== mine) return; draw(c); await new Promise(r => setTimeout(r)); } }
-function pick(t, on) {
-  if (on && picked.size >= MAX_THEMES) return false; on ? picked.set(t.name, t) : picked.delete(t.name); bar.hidden = !picked.size; $('#picks-text').textContent = `${[...picked.keys()].join(', ')} (${picked.size} of ${MAX_THEMES})`;
-  for (const c of cards) if (c.box) { c.box.checked = picked.get(c.theme.name) === c.theme; c.box.disabled = !c.box.checked && (picked.size >= MAX_THEMES || picked.has(c.theme.name)); c.el.classList.toggle('is-picked', c.box.checked); } return true;
+let s; const status = $('#gallery-status');
+function draw(c) { if (!s) return; const at = BUILTIN.indexOf(c.theme); if (at < 0) own(s, [c.theme]); for (const m of [0, 1]) { if (at < 0) wear(s, m, c.accent); else s.theme(at, m, c.accent); s.run(700); paint(c.canvas[m], s); } }
+function add(list, theme, { by, note }) {
+  const built = BUILTIN.includes(theme), c = { theme, accent: 0, canvas: POLS.map(p => h('canvas', { width: 400, height: 360, role: 'img', 'aria-label': `${theme.name}, ${p}` })) }, n = theme.dark.accents.length;
+  const dots = theme.dark.accents.map((a, i) => h('button', { type: 'button', title: theme.names?.[i], 'aria-label': `Accent ${i + 1} of ${n}${theme.names ? `, ${theme.names[i]}` : ''}`, 'aria-pressed': String(!i), style: `background: linear-gradient(90deg, ${a} 50%, ${theme.light.accents[i]} 50%)`, onclick: () => { c.accent = i; dots.forEach((d, j) => d.setAttribute('aria-pressed', String(i === j))); draw(c); } }));
+  const el = h('li', { class: 'card' }, h('div', { class: 'pair' }, c.canvas), h('div', { class: 'copy' }, h('h3', {}, theme.name), note ? h('p', {}, note) : null, by ? h('p', { class: 'tag' }, by) : null, h('div', { class: 'accents', role: 'group', 'aria-label': `Accents of ${theme.name}` }, dots)),
+    h('div', { class: 'row' }, h('a', { class: 'text-link', href: './theme-editor.html#' + (built ? `from=${encodeURIComponent(theme.name)}` : `t=${toCode(theme)}`) }, 'Edit a copy'), built ? null : h('button', { type: 'button', class: 'text-link', onclick: () => save(fileName(theme), text(theme), 'application/json') }, 'Download')));
+  list.append(el); return c;
 }
-function add(theme, { by, note, builtin }) {
-  const c = { theme, canvas: ['dark', 'light'].map(p => h('canvas', { width: 400, height: 360, role: 'img', 'aria-label': `${theme.name}, ${p}` })) };
-  c.box = builtin ? null : h('input', { type: 'checkbox', onchange: e => pick(theme, e.target.checked) });
-  c.el = h('li', { class: 'card' }, h('div', { class: 'pair' }, c.canvas), h('div', { class: 'copy' }, h('h3', {}, theme.name), note ? h('p', {}, note) : null, h('p', { class: 'tag' }, by)), h('div', { class: 'row' }, c.box ? h('label', { class: 'check' }, c.box, 'Pick') : null, h('a', { class: 'text-link', href: `./theme-editor.html#t=${toCode(theme)}` }, 'Edit a copy'), builtin ? null : h('button', { type: 'button', class: 'text-link', onclick: () => save(fileName(theme), text(theme), 'application/json') }, 'Download')));
-  cards.push(c); $('#gallery').append(c.el);
-}
-accents($('#accents'), 1, i => { accent = i; drawAll(); });
-$('#install').addEventListener('click', () => install({ kind: 'themes', themes: [...picked.values()] })); $('#unpick').addEventListener('click', () => { for (const t of [...picked.values()]) pick(t, false); });
-for (const t of BUILTIN) add(t, { by: 'Built in', builtin: true }); for (const t of starters) add(t, { by: 'by Tau' });
-const status = $('#gallery-status'), noPreview = () => { status.textContent = 'The previews could not be loaded. Downloads still work.'; };
-const first = drawAll().catch(noPreview);
-api('items?kind=theme').then(async ({ items }) => { status.textContent = ''; for (const it of items) if (!problems(it.theme).length) add(it.theme, { by: `by ${it.author || 'an unnamed listener'}`, note: it.note }); await first; if (items.length) await drawAll(); }).catch(e => { status.textContent = `The community themes could not be loaded. ${e.message}`; });
+const cap = t => t[0].toUpperCase() + t.slice(1), cards = BUILTIN.map(t => add($('#gallery'), t, { note: cap(t.about) }));
+const step = () => new Promise(r => setTimeout(r)), first = player([], 'next/').then(async p => { s = p; show(s, 'nowplaying', NEXT); s.run(1500); for (const c of cards) { draw(c); await step(); } }).catch(() => { $('#preview-status').textContent = 'The previews could not be loaded. Please reload the page.'; });
+api('items?kind=theme').then(async ({ items }) => { const good = items.filter(it => !problems(it.theme).length), made = good.map(it => add($('#community'), it.theme, { by: `by ${it.author || 'an unnamed listener'}`, note: it.note })); status.textContent = made.length ? '' : 'Nothing here yet. Yours could be the first.'; await first; for (const c of made) { draw(c); await step(); } }).catch(e => { status.textContent = `The community themes could not be loaded. ${e.message}`; });
 
 const form = $('#submit-form'), out = $('#file-result'); let mine;
-form.elements.pick.addEventListener('change', async e => { mine = undefined; out.replaceChildren(); const f = e.target.files[0]; if (!f) return; let t; try { if (f.size > 8192) throw 0; t = JSON.parse(await f.text()); } catch { return out.replaceChildren(problemsList('This is not a theme file.')); } const why = problems(t); if (why.length) return out.replaceChildren(problemsList('This theme cannot be submitted yet.', why)); mine = clean(t); out.replaceChildren(h('p', { class: 'notice good' }, `${mine.name} passed every check.`)); });
+form.elements.pick.addEventListener('change', async e => { mine = undefined; out.replaceChildren(); const f = e.target.files[0]; if (!f) return; let t; try { if (f.size > 8192) throw 0; t = JSON.parse(await f.text()); } catch { return out.replaceChildren(problemsList('This is not a theme file.')); } const why = problems(t); if (!why.length) why.push(...unreadable(t)); if (why.length) return out.replaceChildren(problemsList('This theme cannot be submitted yet.', why)); mine = clean(t); out.replaceChildren(h('p', { class: 'notice good' }, `${mine.name} passed every check.`)); });
 form.addEventListener('sent', () => { mine = undefined; out.replaceChildren(); });
 submitForm(form, async () => { if (!mine) throw new Error('Choose a theme file that passes the check first.'); return { kind: 'theme', file: new Blob([text(mine)]) }; });

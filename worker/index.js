@@ -1,7 +1,7 @@
 // The site's API: submissions, the public gallery data and the owner's queue. Everything else is static files.
 // An uploaded file is only ever read, checked and stored. It is never run here.
 import { readPackage, LIMIT } from '../src/card/tmeter.js';
-import { problems, clean } from '../src/card/themes.js';
+import { problems, unreadable, clean } from '../src/theme/theme.js';
 import { needs } from '../src/card/meter-bin.js';
 import { sha256 } from '../src/card/bytes.js';
 import builtin from '../src/data/builtin-meters.json' with { type: 'json' };
@@ -51,7 +51,7 @@ async function submit(req, env, now) {
   } else {
     if (bytes.length > THEME_MAX) throw new Refuse(413, 'This is too large to be a theme.');
     let t; try { t = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Refuse(422, 'The theme file is not valid JSON.'); }
-    const why = problems(t); if (why.length) throw new Refuse(422, 'The theme did not pass the check.', why.slice(0, 12).map(w => text(w, 240)));
+    const why = problems(t); if (!why.length) why.push(...unreadable(t)); if (why.length) throw new Refuse(422, 'The theme did not pass the check.', why.slice(0, 12).map(w => text(w, 240)));
     bytes = new TextEncoder().encode(JSON.stringify(clean(t))); Object.assign(it, { name: t.name.trim(), author: text(form.get('author'), 60), licence: 'CC0-1.0', version: '', ref: t.name.trim() });
     if (await env.DB.prepare("SELECT 1 FROM items WHERE kind = 'theme' AND state = 'approved' AND name = ?").bind(it.name).first()) throw new Refuse(409, `There already is a theme called ${it.name}. Please give yours another name.`);
   }

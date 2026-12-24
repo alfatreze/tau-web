@@ -1,71 +1,81 @@
 import { h, $, save, problemsList } from './site/dom.js';
 import { player, paint, Live, pad, calm, closeUp } from './player/live.js';
-import { SCREENS, show } from './player/views.js';
-import { accents } from './site/accents.js';
-import { BUILTIN, POLS, ROLE_KEYS, PALETTE, checks, problems, suggest, label, snap, toHex, clean, toCode, fromCode, previewFile, parseAssets, accentOf } from './card/themes.js';
-import { install } from './site/installer.js';
+import { NEXT, show } from './player/views.js';
+import { BUILTIN, POLS, ACC_MAX, NAME_MAX, problems, unreadable, clean, nameOf, snap, toHex, text, fileName, toCode, fromCode } from './theme/theme.js';
+import { own, wear, copyOf, suggest } from './theme/player.js';
 import { submitForm } from './site/submit.js';
-import starters from './data/starter-themes.json' with { type: 'json' };
-import use from './data/role-use.json' with { type: 'json' };
 
-const KEY = 'tau-theme-draft', GROUPS = [['Screen', ['bg_bottom', 'surface', 'surface_track', 'chrome']], ['Text', ['text_primary', 'text_secondary', 'on_accent', 'faint']], ['Full-screen meter', ['fs_track', 'fs_red']], ['Colours for meters', ['ok', 'warn', 'danger', 'error', 'base', 'pill']], ['Loading screen', ['splash_bg', 'splash_bar']]];
-const NOTE = { fs_red: 'Progress bar while paused in the full-screen meter', splash_bg: 'Kept in the file; the current player does not use it', splash_bar: 'Kept in the file; the current player does not use it' }, names = Object.fromEntries([...SCREENS, { id: 'vu', name: 'VU Master' }].map(x => [x.id, x.name]));
-const where = k => NOTE[k] || (!use[k].length ? 'Only in meters whose settings use it' : use[k].length > 8 ? 'Every screen' : use[k].map(x => names[x]).join(', '));
-const copy = t => JSON.parse(JSON.stringify(t)), fresh = t => ({ ...clean(t), name: BUILTIN.some(b => b.name === t.name) ? 'MY THEME' : t.name }), good = t => { try { previewFile(t); return ROLE_KEYS.every(k => POLS.every(p => /^#[0-9a-f]{6}$/i.test(t[p][k]))); } catch { return false; } };
-function first() { const m = location.hash.match(/^#t=([\w-]+)$/); if (m) try { const t = fresh(fromCode(m[1])); history.replaceState(null, '', location.pathname + location.search); return [t, 'Opened from a link.']; } catch { return [fresh(BUILTIN[0]), 'This link is damaged, so here is a new theme.']; } try { const t = JSON.parse(localStorage.getItem(KEY)); if (t && good(t)) return [t, 'Your last work is back.']; } catch { /* start new */ } return [fresh(BUILTIN[0]), '']; }
-let [t, hello] = first(), pol = 0, accent = 1, s, strip, undo = [], redo = [], held = null, timer;
-const live = new Live($('#screen')), picked = $('#picked'), rows = {}, finish = $('#finish-result'); pad(live, $('#pad')); if (hello) picked.textContent = hello;
+const KEY = 'tau-theme-draft-09', SETTLE = 640;      // the player fades the cover in again after a change of colours; let it finish
+/* the colours one can edit: [key in the theme, place in a list, name, where it shows] */
+const GROUPS = [['Screen', [['bg', null, 'Background', 'Behind everything'], ['text', null, 'Text', 'Titles and lists. The quieter text is mixed from this and the background']]], ['Footer', [['chrome', null, 'Footer', 'The bar at the bottom'], ['onchrome', null, 'Footer text', 'Icons and words on it']]],
+  ['Meters', [['zones', 0, 'Low', 'Quiet, in meters with level colours such as VU Master'], ['zones', 1, 'Middle', 'Getting loud'], ['zones', 2, 'High', 'Loud; also used for warnings']]]];
+const copy = t => structuredClone(t), id = (k, n) => n == null ? k : k + n;
+let t, pol = 0, accent = 0, s, strip, undo = [], redo = [], held = null, timer;
+const live = new Live($('#screen')), picked = $('#picked'), rows = {}, finish = $('#finish-result'); pad(live, $('#pad'));
+const get = (k, n, x = t, p = pol) => n == null ? x[POLS[p]][k] : x[POLS[p]][k][n], put = (k, n, v, x = t, p = pol) => { if (n == null) x[POLS[p]][k] = v; else x[POLS[p]][k][n] = v; };
+const dress = (p, x, a = accent) => { own(p, [x]); wear(p, pol, a); };
 
-const SETTLE = 640;      // the player fades the cover in again after a change of colours; let it finish
-const shown = x => previewFile({ ...x, name: problems(x).some(w => /name/i.test(w)) ? 'MY THEME' : x.name });
-const put = (p, x, a = accent, m = pol) => { p.themes(shown(x)); p.theme(BUILTIN.length, m, a); p.step(0); p.step(0); };
+function mine() {
+  const m = location.hash.match(/^#(t|from)=(.+)$/), named = x => ({ ...x, name: BUILTIN.some(b => b.name === x.name) || nameOf(x.name) !== x.name || !x.name ? 'MY THEME' : x.name });
+  if (m) { history.replaceState(null, '', location.pathname + location.search); const i = m[1] === 'from' ? BUILTIN.findIndex(b => b.name === decodeURIComponent(m[2])) : -1; if (i >= 0) return [named(copyOf(s, i)), `A copy of ${BUILTIN[i].name}.`]; try { return [named(fromCode(m[2])), 'Opened from a link.']; } catch { return [copyOf(s, 0), 'This link does not hold a theme for TAU 0.9, so here is a new one.']; } }
+  try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && !problems(x).length) return [x, 'Your last work is back.']; } catch { /* start new */ } return [copyOf(s, 0), ''];
+}
 function refresh() {
-  for (const k of ROLE_KEYS) { const c = toHex(snap(t[POLS[pol]][k])), r = rows[k]; r.colour.value = c.toLowerCase(); if (document.activeElement !== r.text) r.text.value = c; }
-  if (document.activeElement !== $('#name')) $('#name').value = t.name; $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length;
-  const bad = checks(t).filter(c => !c.ok), box = $('#checks');
-  box.replaceChildren(bad.length ? h('ul', { class: 'checks', 'aria-label': 'Hard to read' }, bad.map(c => { const fix = suggest(t, c), on = c.fg === 'accent' ? `The accent ${c.accent} on ${label(c.against)}` : `${label(c.fg)[0].toUpperCase() + label(c.fg).slice(1)} on ${label(c.against)}`; return h('li', {}, h('span', {}, `${on} is hard to read in ${c.pol}: ${c.ratio.toFixed(1)}, needs ${c.need}.`), fix ? h('button', { type: 'button', class: 'tool', onclick: () => { if (pol !== POLS.indexOf(c.pol)) side(POLS.indexOf(c.pol)); change(x => { x[c.pol][fix.role] = fix.value; }); find(fix.role); } }, `Fix (${fix.value})`) : null); })) : h('p', { class: 'notice good' }, 'Passes every contrast rule, in dark and light. A very dark accent, such as Black, stays hard to see in dark mode with any theme.'));
-  if (s) { put(s, t); s.run(SETTLE); live.draw(); } clearTimeout(timer); timer = setTimeout(thumbs, 220); try { localStorage.setItem(KEY, JSON.stringify(t)); } catch { /* private window */ }
+  accent = Math.min(accent, t.dark.accents.length - 1); const n = t.dark.accents.length;
+  for (const r of Object.values(rows)) { const at = r.n === 'accent' ? accent : r.n, c = get(r.k, at); r.colour.value = c.toLowerCase(); if (document.activeElement !== r.text) r.text.value = c; }
+  $('#accents').replaceChildren(...t[POLS[pol]].accents.map((c, i) => h('button', { type: 'button', style: `background:${c}`, 'aria-label': `Accent ${i + 1} of ${n}, ${c}`, 'aria-pressed': String(i === accent), onclick: () => { accent = i; refresh(); $('#accents').children[i].focus({ preventScroll: true }); } })));
+  rows.accents.name.textContent = `Accent ${accent + 1} of ${n}`; $('#acc-add').disabled = n >= ACC_MAX; $('#acc-remove').disabled = n < 2; $('#acc-left').disabled = !accent; $('#acc-right').disabled = accent === n - 1;
+  $('#covers').value = !t.flags.includes('art') ? '' : t.flags.includes('art4') ? 'art4' : 'art'; if (document.activeElement !== $('#name')) $('#name').value = t.name; $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length;
+  dress(s, t); advise(); s.run(SETTLE); live.draw(); clearTimeout(timer); timer = setTimeout(thumbs, 220); try { localStorage.setItem(KEY, JSON.stringify(t)); } catch { /* private window */ }
+}
+/* The player's own advice, for both modes: a pick it finds hard to read, and the colour it would take instead. */
+function advise() {
+  const bad = []; for (const p of [0, 1]) for (const [k, n, name] of [['text', null, 'The text'], ['onchrome', null, 'The footer text'], ...t.dark.accents.map((_, i) => ['accents', i, `Accent ${i + 1}`]), ...[0, 1, 2].map(i => ['zones', i, `The ${['low', 'middle', 'high'][i]} meter colour`])]) { const now = snap(get(k, n, t, p)), v = suggest(s, p, k, n ?? 0); if (v !== now) bad.push({ p, k, n, name, v: toHex(v) }); }
+  const fix = b => change(x => put(b.k, b.n, b.v, x, b.p));
+  $('#checks').replaceChildren(bad.length ? h('ul', { class: 'checks', 'aria-label': 'Hard to read' }, bad.map(b => h('li', {}, h('span', {}, `${b.name} is hard to see in ${POLS[b.p]}.`), h('button', { type: 'button', class: 'tool', onclick: () => { if (b.k === 'accents') accent = b.n; if (pol !== b.p) side(b.p); fix(b); } }, h('i', { class: 'dot', style: `background:${b.v}` }), `Use ${b.v}`))), bad.length > 1 ? h('li', {}, h('span', {}, 'The player only advises: it draws your colours as you pick them.'), h('button', { type: 'button', class: 'tool', onclick: () => change(x => { for (const b of bad) put(b.k, b.n, b.v, x, b.p); }) }, 'Use all')) : null) : h('p', { class: 'notice good' }, 'Everything is easy to read, in dark and light.'));
 }
 function change(f) { undo.push(copy(t)); if (undo.length > 200) undo.shift(); redo = []; f(t); refresh(); }
 const back = (from, to) => { if (!from.length) return; to.push(copy(t)); t = from.pop(); refresh(); };
-function side(i) { pol = i; for (const b of document.querySelectorAll('[data-pol]')) b.setAttribute('aria-pressed', String(+b.dataset.pol === i)); refresh(); }
-function find(k) { for (const [n, r] of Object.entries(rows)) r.el.classList.toggle('is-found', n === k); if (k) rows[k].el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
-const pics = SCREENS.map(x => ({ ...x, canvas: h('canvas', { width: 400, height: 360, 'aria-hidden': 'true' }) }));
-async function thumbs() { if (!strip) return; const run = thumbs.run = {}; for (const x of pics) { if (thumbs.run !== run) return; show(strip, x.id); put(strip, t); strip.run(SETTLE); paint(x.canvas, strip); await new Promise(r => setTimeout(r)); } }
+function side(i) { pol = i; for (const b of document.querySelectorAll('[data-pol]')) b.setAttribute('aria-pressed', String(+b.dataset.pol === i)); if (t) refresh(); }
+function find(key) { for (const [n, r] of Object.entries(rows)) r.el.classList.toggle('is-found', n === key); if (key) rows[key].el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
+const pics = NEXT.map(x => ({ ...x, canvas: h('canvas', { width: 400, height: 360, 'aria-hidden': 'true' }) }));
+async function thumbs() { if (!strip) return; const run = thumbs.run = {}; for (const x of pics) { if (thumbs.run !== run) return; dress(strip, t); show(strip, x.id, NEXT); strip.run(SETTLE); paint(x.canvas, strip); await new Promise(r => setTimeout(r)); } }
 
-for (const [title, keys] of GROUPS) $('#roles').append(h('h3', {}, title), ...keys.map(k => {
-  const name = label(k)[0].toUpperCase() + label(k).slice(1), set = v => { t[POLS[pol]][k] = toHex(snap(v)); refresh(); };
+function row(k, n, name, where) {
+  const at = () => n === 'accent' ? accent : n, title = h('strong', {}, name), set = v => { put(k, at(), toHex(snap(v))); refresh(); };
   const colour = h('input', { type: 'color', 'aria-label': name, oninput: e => { held ??= copy(t); set(e.target.value); }, onchange: () => { if (held) { undo.push(held); redo = []; held = null; refresh(); } } });
-  const text = h('input', { type: 'text', 'aria-label': `${name}, as a code`, maxlength: '7', spellcheck: 'false', onchange: e => { const m = e.target.value.trim().match(/^#?([0-9a-f]{6})$/i); if (m) change(x => { x[POLS[pol]][k] = toHex(snap(m[1])); }); text.value = toHex(snap(t[POLS[pol]][k])); } });
-  const el = h('div', { class: 'role' }, colour, h('div', {}, h('strong', {}, name), h('small', {}, where(k))), text); rows[k] = { el, colour, text }; return el;
-}), title === 'Loading screen' ? h('details', { class: 'small' }, h('summary', {}, 'Background brightness'), h('p', {}, 'Theme files also hold a brightness for the background. The current player ignores it, so there is nothing to see here. It is kept as it was in the theme you started from.')) : '');
-$('#strip').append(...pics.map(x => h('li', {}, h('button', { type: 'button', onclick: () => { if (!s) return; show(s, x.id); put(s, t); s.run(SETTLE); live.draw(); live.wake(); $('.stage').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); } }, x.canvas, h('span', {}, x.name)))));
+  const code = h('input', { type: 'text', 'aria-label': `${name}, as a code`, maxlength: '7', spellcheck: 'false', onchange: e => { const m = e.target.value.trim().match(/^#?([0-9a-f]{6})$/i); if (m) change(x => put(k, at(), toHex(snap('#' + m[1])), x)); code.value = get(k, at()); } });
+  const el = h('div', { class: 'role' }, colour, h('div', {}, title, h('small', {}, where)), code); rows[n === 'accent' ? k : id(k, n)] = { el, colour, text: code, name: title, k, n }; return el;
+}
+for (const [title, list] of GROUPS) { $('#roles').append(h('h3', {}, title), ...list.map(x => row(...x))); }
+$('#accent-row').append(row('accents', 'accent', 'Accent', 'Selection, bars and icons'));
+const both = f => change(x => { for (const p of POLS) f(x[p].accents); });
+$('#acc-add').addEventListener('click', () => { both(a => a.splice(accent + 1, 0, a[accent])); accent++; refresh(); });
+$('#acc-remove').addEventListener('click', () => both(a => a.splice(accent, 1)));
+for (const [name, d] of [['left', -1], ['right', 1]]) $(`#acc-${name}`).addEventListener('click', () => { const to = accent + d; both(a => a.splice(to, 0, a.splice(accent, 1)[0])); accent = to; refresh(); });
+$('#covers').addEventListener('change', e => { const v = e.target.value; change(x => { x.flags = x.flags.filter(f => !f.startsWith('art')); if (v) x.flags.push('art'); if (v === 'art4') x.flags.push('art4'); }); });
+$('#strip').append(...pics.map(x => h('li', {}, h('button', { type: 'button', onclick: () => { if (!s) return; show(s, x.id, NEXT); s.run(SETTLE); live.draw(); live.wake(); $('.stage').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); } }, x.canvas, h('span', {}, x.name)))));
 for (const b of document.querySelectorAll('[data-pol]')) b.addEventListener('click', () => side(+b.dataset.pol));
-accents($('#accents'), 1, i => { accent = i; refresh(); });
-const all = [...BUILTIN, ...starters]; $('#start').append(h('option', { value: '' }, 'Choose…'), ...all.map((x, i) => h('option', { value: String(i) }, x.name))); $('#start').addEventListener('change', e => { const x = all[e.target.value]; if (x) change(() => { t = fresh(x); }); e.target.value = ''; });
-$('#name').addEventListener('change', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 _-]/g, '').trim().slice(0, 15) || 'MY THEME'; e.target.value = v; if (v !== t.name) change(x => { x.name = v; }); });
+$('#start').append(h('option', { value: '' }, 'Choose…'), ...BUILTIN.map((x, i) => h('option', { value: String(i) }, x.name))); $('#start').addEventListener('change', e => { const i = e.target.value; e.target.value = ''; if (i !== '') { accent = 0; change(() => { t = { ...copyOf(s, +i), name: t.name }; }); } });
+$('#name').maxLength = NAME_MAX; $('#name').addEventListener('change', e => { const v = nameOf(e.target.value) || 'MY THEME'; e.target.value = v; if (v !== t.name) change(x => { x.name = v; }); });
 $('#undo').addEventListener('click', () => back(undo, redo)); $('#redo').addEventListener('click', () => back(redo, undo));
-addEventListener('keydown', e => { if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || /^(text|textarea)$/.test(e.target.type || '')) return; e.preventDefault(); e.shiftKey ? back(redo, undo) : back(undo, redo); });
+addEventListener('keydown', e => { if (!t || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || /^(text|textarea)$/.test(e.target.type || '')) return; e.preventDefault(); e.shiftKey ? back(redo, undo) : back(undo, redo); });
 closeUp($('#close'), $('.pocket'));
 const motion = $('#motion'), says = () => { motion.textContent = live.wanted ? 'Pause' : 'Play'; }; says(); motion.addEventListener('click', () => { live.play(!live.wanted); says(); });
 
 /* Which colour is under this spot? Change one at a time in the real player and see whether the pixel changes. */
 $('#screen').addEventListener('click', e => {
-  if (!s) return; const r = e.target.getBoundingClientRect(), x = Math.min(399, Math.max(0, (e.clientX - r.left) / r.width * 400 | 0)), y = Math.min(359, Math.max(0, (e.clientY - r.top) / r.height * 360 | 0)), i = y * 400 + x, was = s.raw()[i], p = POLS[pol], hits = [];
-  for (const k of ROLE_KEYS) { const n = copy(t); n[p][k] = toHex(snap(n[p][k]) ^ 0x8410); put(s, n); const v = s.raw()[i]; if (v !== was) hits.push({ k, exact: was === snap(t[p][k]) }); }
-  put(s, t, (accent + 7) % PALETTE.length); const byAccent = s.raw()[i] !== was; put(s, t); s.run(SETTLE); live.draw(); const hit = hits.find(q => q.exact) || (byAccent && was === accentOf(PALETTE[accent].color, p) ? null : hits[0]);
-  find(hit?.k); picked.textContent = hit ? `This is the ${label(hit.k)}${byAccent ? ', tinted by the accent' : ''}.` : byAccent ? `This is the accent, ${PALETTE[accent].name}. It is chosen on the Pocket.` : 'No theme colour is used here. Meters can bring colours of their own, and the cover is a picture.'; if (hit) rows[hit.k].colour.focus({ preventScroll: true });
+  if (!t) return; const r = e.target.getBoundingClientRect(), x = Math.min(399, Math.max(0, (e.clientX - r.left) / r.width * 400 | 0)), y = Math.min(359, Math.max(0, (e.clientY - r.top) / r.height * 360 | 0)), i = y * 400 + x, was = s.raw()[i], hits = [];
+  for (const [key, q] of Object.entries(rows)) { const at = q.n === 'accent' ? accent : q.n, n = copy(t), c = snap(get(q.k, at)); put(q.k, at, toHex(c ^ 0x8410), n); dress(s, n); if (s.raw()[i] !== was) hits.push({ key, exact: was === c }); }
+  dress(s, t); s.run(SETTLE); live.draw(); const hit = hits.find(q => q.exact) || hits[0], name = hit && rows[hit.key].name.textContent;
+  find(hit?.key); picked.textContent = !hit ? 'No theme colour is used here. Covers are pictures, and meters can bring colours of their own.' : hit.exact ? `This is: ${name}.` : `This is mixed from: ${hits.map(q => rows[q.key].name.textContent).join(', ')}.`; if (hit) rows[hit.key].colour.focus({ preventScroll: true });
 });
 
-const ready = () => { const why = problems(t); if (why.length) { finish.replaceChildren(problemsList('A few things to fix first.', why)); return false; } finish.replaceChildren(); return true; }, text = () => JSON.stringify(clean(t), null, 1) + '\n';
-$('#install').addEventListener('click', () => { if (ready()) install({ kind: 'themes', themes: [clean(t)] }); });
-$('#save').addEventListener('click', () => save(`${t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`, text(), 'application/json'));
-$('#share').addEventListener('click', async () => { const u = `${location.origin}${location.pathname}#t=${toCode(clean(t))}`; try { await navigator.clipboard.writeText(u); finish.replaceChildren(h('p', { class: 'notice good' }, 'Link copied. It holds the whole theme; nothing is stored here.')); } catch { finish.replaceChildren(h('label', {}, 'Copy this link:', h('input', { type: 'text', value: u, readonly: true, onfocus: e => e.target.select() }))); } });
+const ready = () => { const why = t ? problems(t) : ['The editor is still loading']; if (why.length) { finish.replaceChildren(problemsList('A few things to fix first.', why)); return false; } finish.replaceChildren(); return true; };
+$('#save').addEventListener('click', () => { if (ready()) save(fileName(t), text(t), 'application/json'); });
+$('#share').addEventListener('click', async () => { if (!ready()) return; const u = `${location.origin}${location.pathname}#t=${toCode(clean(t))}`; try { await navigator.clipboard.writeText(u); finish.replaceChildren(h('p', { class: 'notice good' }, 'Link copied. It holds the whole theme; nothing is stored here.')); } catch { finish.replaceChildren(h('label', {}, 'Copy this link:', h('input', { type: 'text', value: u, readonly: true, onfocus: e => e.target.select() }))); } });
 $('#open').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return; try { if (f.size > 65536) throw 0; const b = new Uint8Array(await f.arrayBuffer()), list = f.name.endsWith('.bin') ? parseAssets(b).themes : [JSON.parse(new TextDecoder().decode(b))]; if (!list.length || !good(list[0])) throw 0;
-    const use = x => { change(() => { t = fresh(x); }); finish.replaceChildren(h('p', { class: 'notice good' }, `${x.name} is open.`)); }; if (list.length === 1) use(list[0]); else finish.replaceChildren(h('p', {}, 'Which theme?'), h('div', { class: 'row' }, list.map(x => h('button', { type: 'button', class: 'tool', onclick: () => use(x) }, x.name))));
-  } catch { finish.replaceChildren(problemsList('This is not a theme file that can be opened.')); } e.target.value = '';
+  const f = e.target.files[0]; if (!f || !t) return; try { if (f.size > 8192) throw 0; const x = JSON.parse(await f.text()), why = problems(x); if (why.length) finish.replaceChildren(problemsList('This theme cannot be opened.', why)); else { accent = 0; change(() => { t = clean(x); }); finish.replaceChildren(h('p', { class: 'notice good' }, `${x.name} is open.`)); } } catch { finish.replaceChildren(problemsList('This is not a theme file.')); } e.target.value = '';
 });
-submitForm($('#submit-form'), async () => { const why = problems(t); if (why.length) throw Object.assign(new Error('A few things to fix first.'), { reasons: why }); return { kind: 'theme', file: new Blob([text()]) }; });
-refresh();
-player().then(async p => { s = p; show(s, 'nowplaying'); s.run(1200); put(s, t); s.run(SETTLE); live.set(s); $('#screen-status').textContent = ''; strip = await player(); strip.run(1200); thumbs(); }).catch(() => { $('#screen-status').textContent = 'The preview could not be loaded. Please reload the page.'; });
+submitForm($('#submit-form'), async () => { const why = t ? problems(t) : ['The editor is still loading']; if (!why.length) why.push(...unreadable(t)); if (why.length) throw Object.assign(new Error('A few things to fix first.'), { reasons: why }); return { kind: 'theme', file: new Blob([text(t)]) }; });
+player([], 'next/').then(async p => { s = p; show(s, 'nowplaying', NEXT); s.run(1200); let hello; [t, hello] = mine(); if (hello) picked.textContent = hello; refresh(); live.set(s); $('#screen-status').textContent = ''; strip = await player([], 'next/'); strip.run(1200); thumbs(); }).catch(() => { $('#screen-status').textContent = 'The preview could not be loaded. Please reload the page.'; });

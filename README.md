@@ -21,15 +21,15 @@ npm run preview
 | Page | What it does |
 |---|---|
 | `meters.html` | The player running live, the built-in and community meters, a check for your own `.tmeter`, install, submit |
-| `themes.html` | Theme gallery, install up to four, submit |
-| `theme-editor.html` | Make a theme and see it on every player screen |
+| `themes.html` | The themes of the coming TAU 0.9, from listeners too; submit |
+| `theme-editor.html` | Make a 0.9 theme and see it on the player's screens |
 | `admin.html` | The owner's review queue; needs the admin key |
 
 The previews are not drawings. `public/player/screens.wasm` is Tau Alpha's own screen code compiled for the browser (`tools/screens/` in the Tau Alpha repository, compared there with real Pocket screenshots). Community meters run inside it on a small RISC-V interpreter. Refresh it, the built-in meters, the palette and the Meter Lab with:
 
 ```sh
 python3 tools/sync-tau.py ../tau-alpha RELEASE_ZIP
-node tools/role-use.mjs
+python3 tools/sync-next.py CHECKOUT_OF_THE_COMING_VERSION DEV_PACKAGE_ZIP      # the theme pages: public/player/next, src/data/themes.json
 ```
 
 Card and file handling is in `src/card/`. Its output is compared byte for byte with Tau Alpha's Python tools (`npm test`). Add `?practice` to the address of any page to try installing on a pretend card in the browser.

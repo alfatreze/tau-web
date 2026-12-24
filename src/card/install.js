@@ -2,8 +2,7 @@
 import { same } from './bytes.js';
 import { compose, entriesOf, needs, FLAG, MAX_METERS } from './meter-bin.js';
 import { WINAMP_BARS } from './tmeter.js';
-import { withThemes, parseAssets, packThemes, packContainer, MAX_THEMES, BUILTIN } from './themes.js';
-import { CardError, BIN, ASSETS, PACKS, PRESETS } from './card.js';
+import { CardError, BIN, PACKS, PRESETS } from './card.js';
 
 const ver = v => v.join('.');
 async function tauOn(card, slot, what) {
@@ -43,20 +42,4 @@ export async function planMeters(card, add, remove = []) {
   if (files.some(f => f.path === BIN)) steps.push(`Keep the other ${list.length - add.length} meters, in their order`);
   return { steps, warnings, files, list, tau: st.tau };
 }
-export async function themeState(card) {
-  const tau = await tauOn(card, 'tau-assets.bin', 'themes'), own = await card.read(ASSETS); let themes = [], note = '', usable = true;
-  if (own) try { themes = parseAssets(own).themes; } catch (e) { usable = false; note = `The theme file on the card is damaged (${e.message}), so the player ignores it. It will be replaced; a copy is kept.`; }
-  return { tau, own, themes, note, usable };
-}
-/* list: the themes that shall be on the card afterwards, in order */
-export async function planThemes(card, list) {
-  const st = await themeState(card), before = new Map(st.themes.map(t => [t.name, JSON.stringify(t)])), steps = [], after = withThemes(st.usable ? st.own : null, list);
-  for (const t of list) { const b = before.get(t.name); steps.push(b === undefined ? `Add ${t.name}` : b === JSON.stringify(t) ? `Keep ${t.name}` : `Replace ${t.name} with the new version`); before.delete(t.name); }
-  for (const n of before.keys()) steps.push(`Remove ${n}`);
-  if (list.length) steps.push(`They appear in Settings, Appearance, Theme, after ${BUILTIN.map(b => b.name).join(' and ')}`);
-  const files = (st.own && after ? same(st.own, after) : !st.own && !after) ? [] : [{ path: ASSETS, before: st.own, after, keep: true }];
-  return { steps, warnings: st.note ? [st.note] : [], files, tau: st.tau };
-}
 export const meterFile = (base, add) => { const list = entriesOf(base); for (const { entry: e } of add) { const i = list.findIndex(x => x.id === e.id); if (i < 0) list.push(e); else list[i] = { ...e, flags: e.flags | list[i].flags & FLAG.fallback }; } return compose(list); };
-export const themeFile = list => packContainer([{ tag: 'THEM', data: packThemes(list) }]);
-export { MAX_THEMES };

@@ -1,6 +1,6 @@
 // The Worker against a real SQLite with D1's interface and a KV in memory.
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { DatabaseSync } from 'node:sqlite'; import worker from '../worker/index.js'; import { clean } from '../src/card/themes.js';
-const rd = p => new Uint8Array(fs.readFileSync(new URL(p, import.meta.url))), g = JSON.parse(fs.readFileSync(new URL('./fixtures/golden.json', import.meta.url))), [bars, liss, shift] = g.packages.map(n => rd('./fixtures/' + n)), [sunset] = g.themes.input, KEY = 'a-long-test-key-1234';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { DatabaseSync } from 'node:sqlite'; import worker from '../worker/index.js'; import { clean, BUILTIN } from '../src/theme/theme.js';
+const rd = p => new Uint8Array(fs.readFileSync(new URL(p, import.meta.url))), g = JSON.parse(fs.readFileSync(new URL('./fixtures/golden.json', import.meta.url))), [bars, liss, shift] = g.packages.map(n => rd('./fixtures/' + n)), sunset = { ...clean(BUILTIN[0]), name: 'SUNSET' }, KEY = 'a-long-test-key-1234';
 function world(key = KEY) {
   const db = new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('../worker/schema.sql', import.meta.url), 'utf8')); const kv = new Map();
   const st = (sql, args = []) => ({ bind: (...a) => st(sql, a), first: async () => db.prepare(sql).get(...args) ?? null, all: async () => ({ results: db.prepare(sql).all(...args).map(r => ({ ...r })) }), run: async () => db.prepare(sql).run(...args) });
@@ -20,12 +20,12 @@ test('meter: submit, wait, approve, listed, download, take down', async () => {
 });
 test('theme: cleaned, listed with its colours, names are unique', async () => {
   const w = world(); assert.equal((await w.send('theme', J({ ...sunset, evil: '<script>' }), { author: 'A\u202eb <i>', note: 'x'.repeat(2000) })).s, 201); const [it] = (await w.adm('items')).b.items; assert.equal(it.author, 'A b <i>'); assert.equal(it.note.length, 600);
-  await w.decide(it.id, 'approve'); const [p] = (await w.call('/api/items?kind=theme')).b.items; assert.deepEqual(p.theme, clean(sunset)); assert.equal((await w.send('theme', J({ ...sunset, dark: { ...sunset.dark, ok: '#00FF00' } }))).s, 409);
+  await w.decide(it.id, 'approve'); const [p] = (await w.call('/api/items?kind=theme')).b.items; assert.deepEqual(p.theme, clean(sunset)); assert.equal((await w.send('theme', J({ ...sunset, dark: { ...sunset.dark, bg: '#080000' } }))).s, 409);
 });
 test('refusals', async () => {
   const w = world(), no = async (p, s, re) => { const r = await p; assert.equal(r.s, s, JSON.stringify(r.b)); assert.match(JSON.stringify(r.b), re); }; let n = 0; const ip = () => ({ ip: '2.2.2.' + n++ });
   await no(w.send('meter', bars, src, ip()), 409, /ship with TAU/); await no(w.send('meter', liss.slice(0, -5), src, ip()), 422, /did not pass/); await no(w.send('meter', shift, { source: 'javascript:alert(1)' }, ip()), 400, /https/); await no(w.send('theme', J({ ...sunset, name: 'TAU' }), {}, ip()), 422, /built-in/);
-  await no(w.send('theme', J({ ...sunset, dark: { ...sunset.dark, text_primary: '#000000' } }), {}, ip()), 422, /contrast/); await no(w.send('theme', new Uint8Array(9000), {}, ip()), 413, /too large/); await no(w.send('theme', J([]), {}, ip()), 422, /missing|theme/); await no(w.send('exe', liss, {}, ip()), 400, /file/);
+  await no(w.send('theme', J({ ...sunset, dark: { ...sunset.dark, text: '#101010' } }), {}, ip()), 422, /hard to read/); await no(w.send('theme', J({ name: 'OLD', dark: { text_primary: '#FFFFFF' } }), {}, ip()), 422, /TAU 0\.8/); await no(w.send('theme', new Uint8Array(9000), {}, ip()), 413, /too large/); await no(w.send('theme', J([]), {}, ip()), 422, /theme/); await no(w.send('exe', liss, {}, ip()), 400, /file/);
   await no(w.send('meter', liss, { ...src, rights: 'no' }, ip()), 400, /share/); await no(w.call('/api/submit', { method: 'POST', body: new Uint8Array(4300000), ...ip(), headers: { 'content-type': 'multipart/form-data; boundary=x' } }), 413, /4 MiB/); await no(w.send('meter', liss, src, { ...ip(), headers: { origin: 'https://evil.test' } }), 403, /this site/);
   const pot = await w.send('meter', liss, { ...src, website: 'spam' }, ip()); assert.equal(pot.s, 200); assert.equal(w.kv.size, 0); assert.equal((await w.adm('items')).b.items.length, 0); await no(w.call('/api/x'), 404, /nothing/); await no(w.call('/api/items?kind=x'), 400, /kind/);
 });

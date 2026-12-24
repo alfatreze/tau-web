@@ -4,7 +4,7 @@ import base64, copy, hashlib, io, json, random, sys, tempfile, zipfile, zlib
 from pathlib import Path
 SITE = Path(__file__).resolve().parents[1]; tau = Path(sys.argv[1]).resolve(); pk = [Path(p).resolve() for p in sys.argv[2:]]
 sys.path.insert(0, str(tau / "tools"))
-import meter_bin as mb, meter_package as mp, tau_assets as ta, gen_themes as gt
+import meter_bin as mb, meter_package as mp
 FX = SITE / "test/fixtures"; FX.mkdir(parents=True, exist_ok=True); rnd = random.Random(8); sha = lambda b: hashlib.sha256(b).hexdigest(); b64 = lambda b: base64.b64encode(b).decode()
 g = {"packages": [p.name for p in pk]}
 for p in pk: (FX / p.name).write_bytes(p.read_bytes())
@@ -55,13 +55,4 @@ with tempfile.TemporaryDirectory() as td:
         try: why = len(mp.verify(f))
         except AttributeError: why = -1          # "list json": the Python tool stops with an error instead of a reason; the site has to refuse it
         g["cases"][n] = [b64(b), why]
-# themes
-sunset = json.loads((tau / "themes/user_examples/sunset.json").read_text()); bi = gt.load(); two = {**copy.deepcopy(bi[1]), "name": "SEA-2"}
-g["themes"] = {"input": [sunset, two], "file": b64(ta.pack_container([(b"THEM", ta.pack_themes([sunset, two]))])), "with": b64(ta.pack_container([(b"METR", b"abc"), (b"THEM", ta.pack_themes([sunset])), (b"XYZW", bytes(range(9)))]))}
-g["contrast"] = [[a, b, gt.contrast(a, b)] for a, b in ((rnd.randrange(65536), rnd.randrange(65536)) for _ in range(200))]
-g["accent"] = [[c, gt.acc_eff(c, "light"), gt.grad_top(c, l), l] for c, l in ((rnd.randrange(65536), rnd.randrange(20, 236)) for _ in range(300))]
-g["snap"] = [[h, gt.snap(h)] for h in ("#%06X" % rnd.randrange(1 << 24) for _ in range(300))]
-g["verdicts"] = []
-for _ in range(80):
-    t = copy.deepcopy(rnd.choice([sunset] + bi)); t["name"] = "T"; k = rnd.choice(["text_primary", "text_secondary", "surface", "base", "bg_bottom"]); p = rnd.choice(("dark", "light")); t[p][k] = "#%06X" % rnd.randrange(1 << 24); g["verdicts"].append([t, len(gt.check_theme(t))])
 (FX / "golden.json").write_text(json.dumps(g)); print("golden.json: %d B" % (FX / "golden.json").stat().st_size)

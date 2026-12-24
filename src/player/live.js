@@ -3,11 +3,12 @@ import { load, KEY, W, H } from './screens.mjs';
 import { meterFile } from '../card/install.js';
 import front from '../data/pocket-front.json' with { type: 'json' };
 const base = import.meta.env?.BASE_URL ?? './', get = async (n, how) => { const r = await fetch(`${base}player/${n}`); if (!r.ok) throw new Error('The preview could not be loaded'); return how === 'json' ? r.json() : new Uint8Array(await r.arrayBuffer()); };
-let once;
-export const files = () => once ??= Promise.all([get('screens.wasm').then(b => WebAssembly.compile(b)), get('tau-packs.bin'), get('cover.timg'), get('presets.json', 'json')]).then(([wasm, packs, cover, pre]) => ({ wasm, packs, cover, presets: Object.fromEntries(Object.entries(pre).map(([k, v]) => [k, new Uint8Array(v)])) })).catch(e => { once = undefined; throw e; });
+const once = {};
+/* dir: '' the released player, 'next/' the coming one */
+export const files = (dir = '') => once[dir] ??= Promise.all([get(dir + 'screens.wasm').then(b => WebAssembly.compile(b)), get(dir + 'tau-packs.bin'), get('cover.timg'), get('presets.json', 'json')]).then(([wasm, packs, cover, pre]) => ({ wasm, packs, cover, presets: Object.fromEntries(Object.entries(pre).map(([k, v]) => [k, new Uint8Array(v)])) })).catch(e => { delete once[dir]; throw e; });
 /* extra: checked packages (readPackage) to add to the seven built-in meters */
-export async function player(extra = []) {
-  const f = await files(), s = await load(f.wasm), presets = { ...f.presets };
+export async function player(extra = [], dir = '') {
+  const f = await files(dir), s = await load(f.wasm), presets = { ...f.presets };
   for (const p of extra) for (const [n, b] of p.files) if (n.startsWith('presets/')) presets[`tau-presets/${p.entry.id.slice(0, 8)}/${n.slice(8)}`] = b;
   if (!s.boot({ meters: extra.length ? meterFile(f.packs, extra) : f.packs, cover: f.cover, presets })) throw new Error('The player refused the meter list');
   return s;
