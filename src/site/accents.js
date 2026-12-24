@@ -1,0 +1,2 @@
+import { h } from './dom.js'; import { PALETTE, toHex } from '../card/themes.js';
+export function accents(root, first, pick) { const all = PALETTE.map((p, i) => h('button', { type: 'button', 'aria-label': p.name, title: p.name, 'aria-pressed': String(i === first), onclick: () => { all.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); pick(i); } })); all.forEach((b, i) => { b.style.background = toHex(PALETTE[i].color); }); root.append(...all); }

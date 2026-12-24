@@ -6,12 +6,17 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "three": "^0.180.0"
   },
   "devDependencies": {
-    "vite": "^7.0.0"
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "vite": "^7.0.0",
+    "wrangler": "^4.177.0"
   }
 }

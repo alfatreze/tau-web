@@ -1,0 +1,6 @@
+/* Served from this site: visiting it sends nothing to a font service. SIL OFL 1.1, see ATTRIBUTION.md. */
+@font-face{font-family:'Space Grotesk';font-weight:300 700;font-display:swap;src:url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;font-display:swap;src:url('@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url('@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Instrument Serif';font-weight:400;font-display:swap;src:url('@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Instrument Serif';font-weight:400;font-style:italic;font-display:swap;src:url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2')}

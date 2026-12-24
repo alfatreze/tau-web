@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const controlsByName = new Map([
   ['A', 'play'], ['B', 'pause'], ['X', 'meter'], ['Y', 'theme'],
@@ -24,7 +25,7 @@ function coverPrint(source) {
 }
 
 export async function loadHeroPocket(texture) {
-  const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/pocket-assembly/pocket-body.glb`);
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${import.meta.env.BASE_URL}assets/pocket-assembly/pocket-body.web.glb`);
   const controls = new Map();
   const finishMaterials = new Set();
   const capMaterials = new Map();

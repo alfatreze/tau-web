@@ -66,6 +66,20 @@ export function packThemes(list) {
   head.set(ascii('TTHM')); d.setUint16(4, 1, true); head[6] = ROLE_COUNT; head[7] = list.length; d.setUint32(8, crc32(body), true);
   return concat([head, body]);
 }
+/* One theme as the player reads it, without the contrast rules: for the live preview while someone is still choosing colours. */
+export function previewFile(t) { const body = encodeTheme(t), head = new Uint8Array(12), d = view(head); head.set(ascii('TTHM')); d.setUint16(4, 1, true); head[6] = ROLE_COUNT; head[7] = 1; d.setUint32(8, crc32(body), true); return packContainer([{ tag: 'THEM', data: concat([head, body]) }]); }
+/* A theme in an address: the name and the colours, as short as they get. */
+export const toCode = t => btoa(String.fromCharCode(...encodeTheme(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export function fromCode(s) { const b = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); if (b.length !== 20 + 4 * ROLE_COUNT) throw new Error('This link does not hold a whole theme'); const head = new Uint8Array(12), d = view(head); head.set(ascii('TTHM')); d.setUint16(4, 1, true); head[6] = ROLE_COUNT; head[7] = 1; d.setUint32(8, crc32(b), true); return parseThemes(concat([head, b]))[0]; }
+/* The nearest colour that passes: the text (or, for the accent, the surface) is moved towards black or white in small steps. */
+export function suggest(t, c) {
+  const k = c.fg === 'accent' ? 'surface' : c.fg, now = rgb8(snap(t[c.pol][k]));
+  for (let i = 1; i <= 64; i++) for (const to of c.pol === 'dark' ? [255, 0] : [0, 255]) {
+    const v = toHex(pack565(...now.map(x => Math.round(x + (to - x) * i / 64)))), n = { ...t, [c.pol]: { ...t[c.pol], [k]: v } }, was = checks(t).filter(x => x.pol === c.pol), is = checks(n).filter(x => x.pol === c.pol);
+    if (is.every((x, j) => x.ok || !was[j].ok && x.fg !== c.fg) ) return { role: k, value: v };
+  }
+  return null;
+}
 export function packContainer(sections) {
   const n = sections.length, table = new Uint8Array(16 * n), t = view(table), head = new Uint8Array(12), h = view(head); let off = 12 + 16 * n;
   sections.forEach(({ tag, data }, i) => { table.set(ascii(tag), 16 * i); t.setUint32(16 * i + 4, off, true); t.setUint32(16 * i + 8, data.length, true); t.setUint32(16 * i + 12, crc32(data), true); off += data.length; });
@@ -91,7 +105,7 @@ export function parseAssets(b) {
   const them = sections.find(s => s.tag === 'THEM');
   return { sections, themes: them ? parseThemes(them.data) : [] };
 }
-function parseThemes(b) {
+export function parseThemes(b) {
   const d = view(b);
   if (b.length < 12 || latin1(b.subarray(0, 4)) !== 'TTHM') throw new Error('The theme section is damaged');
   const rc = b[6], tc = b[7], per = 20 + 4 * rc;

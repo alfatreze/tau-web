@@ -23,3 +23,22 @@ shutil.copyfile(tau / "tools/screens/out/screens.wasm", pub / "screens.wasm"); s
 pre = {n.split("common/", 1)[1]: list(z.read(n)) for n in sorted(z.namelist()) if re.search(r"common/tau-presets/[0-9a-f]{8}/(index\.tpi|p\d+\.tpr)$", n)}
 (pub / "presets.json").write_text(json.dumps(pre, separators=(",", ":")))
 print("TAU %s, %d accents, %d built-in themes, %d preset files" % (core["version"], len(out["palette"]), len(out["themes"]), len(pre)))
+
+# a sample album cover, drawn here, in the player's own cover format (palette, 128 x 128)
+import tau_image as ti
+from PIL import Image, ImageDraw
+S = 4; im = Image.new("RGB", (128 * S, 128 * S), "#0E2A33"); d = ImageDraw.Draw(im)
+for i, c in enumerate(("#12404A", "#1B5D63", "#2F8078", "#66A98D", "#B5CF9F")): d.ellipse([(64 - 58 + 9 * i) * S, (54 - 44 + 9 * i) * S, (64 + 58 - 9 * i) * S, (54 + 72 - 9 * i) * S], fill=c)
+d.ellipse([78 * S, 16 * S, 104 * S, 42 * S], fill="#F4E3B2")
+for i in range(7): y = 82 + i * 7; d.rectangle([0, y * S, 128 * S, (y + 4) * S], fill=("#0B2028", "#0D2730")[i % 2])
+d.polygon([(30 * S, 92 * S), (92 * S, 92 * S), (82 * S, 104 * S), (40 * S, 104 * S)], fill="#E2603F"); d.rectangle([54 * S, 62 * S, 57 * S, 92 * S], fill="#F4E3B2"); d.polygon([(58 * S, 62 * S), (58 * S, 88 * S), (80 * S, 88 * S)], fill="#F4E3B2")
+rgb = ti._np().asarray(im.resize((128, 128), Image.LANCZOS)); (pub / "cover.timg").write_bytes(ti.enc_palette(rgb, 256))
+
+for n in ('LICENSE', 'NOTICE.md'): shutil.copyfile(tau / n, pub / n)
+
+# the Meter Lab page, built from the same checkout
+sys.path.insert(0, str(tau / "tools/meters/preview"))
+import build as lab, hashlib, subprocess
+page = lab.html(); ml = SITE / "public/meter-lab"; (ml / "meter_lab.html").write_text(page); shutil.copyfile(tau / "LICENSE", ml / "LICENSE"); shutil.copyfile(tau / "NOTICE.md", ml / "NOTICE.md")
+(ml / "MANIFEST.json").write_text(json.dumps({"tau_alpha_commit": subprocess.run(["git", "-C", str(tau), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(), "built_with": "tools/meters/preview/build.py", "sha256": hashlib.sha256(page.encode()).hexdigest(), "contract": lab.CONTRACT}, indent=1) + "\n")
+print("cover %d B, Meter Lab %d B" % ((pub / "cover.timg").stat().st_size, len(page)))

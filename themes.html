@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071011">
+    <title>Themes for Tau</title><meta name="description" content="See Tau themes on the real player screens, put up to four on your Pocket, or share your own.">
+    <link rel="canonical" href="https://alpha.tau-six2eight.com/themes">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="Tau"><meta property="og:title" content="Themes for Tau"><meta property="og:description" content="See Tau themes on the real player screens, put up to four on your Pocket, or share your own.">
+    <meta property="og:url" content="https://alpha.tau-six2eight.com/themes"><meta property="og:image" content="https://alpha.tau-six2eight.com/social-card.png"><meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="stylesheet" href="./src/style.css"><link rel="stylesheet" href="./src/pages.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header"><a class="brand" href="./" aria-label="Tau home">τ<span>tau</span></a><nav aria-label="Main navigation"><a href="./#experience">Tau Alpha</a><a href="./meters.html">Meters</a><a href="./themes.html" aria-current="page">Themes</a><a href="./theme-editor.html">Theme editor</a><a href="./technical.html">Specifications</a></nav><a class="nav-cta" href="./#releases">Get Tau <span aria-hidden="true">↗</span></a></header>
+    <main class="page" id="main" tabindex="-1">
+      <section class="lead" aria-labelledby="t"><p class="eyebrow">TAU ALPHA / THEMES</p><h1 id="t">Your player, <em>your colours.</em></h1>
+        <p class="lede">Every picture below is drawn by the player’s own screen code. Pick up to four themes and put them on your Pocket, or make one.</p>
+        <div class="row"><a class="button button-primary" href="./theme-editor.html">Make a theme →</a><a class="text-link" href="#submit">Submit a theme file ↓</a></div></section>
+      <section aria-labelledby="g1"><div class="head"><h2 id="g1">Gallery</h2><p>Dark and light come together in every theme. The accent is chosen on the Pocket.</p></div>
+        <fieldset class="accents" id="accents"><legend>Accent</legend></fieldset><ul class="cards wide" id="gallery"></ul><p id="gallery-status" role="status">Loading…</p></section>
+      <div class="picks" id="picks" hidden><span id="picks-text" role="status"></span><button type="button" class="button button-primary" id="install">Install on your Pocket</button><button type="button" class="text-link" id="unpick">Clear</button></div>
+      <section class="duo" id="submit" aria-labelledby="g2"><div><p class="eyebrow">SUBMIT</p><h2 id="g2">Share a theme.</h2><p>Choose the <code>.json</code> file the <a href="./theme-editor.html">theme editor</a> saved. You can also submit from the editor itself. Every submission is reviewed by hand.</p></div>
+        <form class="panel" id="submit-form"><label class="file">Theme file (.json)<input name="pick" type="file" accept=".json,application/json" required></label><div id="file-result" aria-live="polite"></div>
+          <label>Your name or nickname (public, optional)<input name="author" maxlength="60" autocomplete="nickname"></label><label>A few words about it (optional)<textarea name="note" rows="3" maxlength="600"></textarea></label>
+          <label class="check"><input type="checkbox" name="rights" value="yes" required> I made this theme and release it for anyone to use (CC0).</label>
+          <details class="small"><summary>What is stored when you submit</summary><p>The file, what you typed here, and the date. If it is approved, the file and these details become public. There is no account and we do not ask for an email address. To limit spam, a scrambled code of your internet address is kept for about a day; the key to it is then deleted.</p></details>
+          <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+          <button type="submit" class="button button-primary">Submit for review</button><div class="form-result"></div></form></section>
+    </main>
+    <footer><a class="brand" href="./" aria-label="Tau home">τ<span>tau</span></a><span>MADE FOR LISTENING</span><a href="https://github.com/alfatreze/Tau-Alpha">SOURCE ↗</a></footer>
+    <script type="module" src="/src/themes-page.js"></script>
+  </body>
+</html>

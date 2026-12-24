@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071011">
+    <title>Theme editor for Tau</title><meta name="description" content="Make a theme for the Tau player and see it on every real screen while you choose the colours.">
+    <link rel="canonical" href="https://alpha.tau-six2eight.com/theme-editor">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="Tau"><meta property="og:title" content="Theme editor for Tau"><meta property="og:description" content="Make a theme for the Tau player and see it on every real screen while you choose the colours.">
+    <meta property="og:url" content="https://alpha.tau-six2eight.com/theme-editor"><meta property="og:image" content="https://alpha.tau-six2eight.com/social-card.png"><meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="stylesheet" href="./src/style.css"><link rel="stylesheet" href="./src/pages.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header"><a class="brand" href="./" aria-label="Tau home">τ<span>tau</span></a><nav aria-label="Main navigation"><a href="./#experience">Tau Alpha</a><a href="./meters.html">Meters</a><a href="./themes.html">Themes</a><a href="./theme-editor.html" aria-current="page">Theme editor</a><a href="./technical.html">Specifications</a></nav><a class="nav-cta" href="./#releases">Get Tau <span aria-hidden="true">↗</span></a></header>
+    <main class="page" id="main" tabindex="-1">
+      <section class="editor-top" aria-labelledby="t"><div><p class="eyebrow">TAU ALPHA / THEME EDITOR</p><h1 id="t">Theme editor</h1></div>
+        <div class="row"><label class="inline">Name<input id="name" maxlength="15" autocomplete="off" spellcheck="false"></label><label class="inline">Start from<select id="start"></select></label><button type="button" class="tool" id="undo">Undo</button><button type="button" class="tool" id="redo">Redo</button></div></section>
+      <div class="editor"><section class="stage" aria-label="Preview">
+          <div class="row between"><div class="seg" role="group" aria-label="Appearance"><button type="button" data-pol="0" aria-pressed="true">Dark</button><button type="button" data-pol="1" aria-pressed="false">Light</button></div><button type="button" class="text-link" id="motion">Pause</button></div>
+          <p class="small" id="picked" role="status">Click anything on the screen to find its colour. The buttons work like on a Pocket.</p>
+          <figure class="player"><canvas id="screen" width="400" height="360" aria-label="The Tau player with your theme. Click a spot to find its colour. Arrow keys, A, B, X, Y, L, R, Enter for Start and Backspace for Select."></canvas><p id="screen-status" role="status">Loading the player…</p><div id="pad"></div></figure>
+          <fieldset class="accents" id="accents"><legend>Accent (chosen on the Pocket, not part of the theme)</legend></fieldset>
+        </section>
+        <section class="colours" aria-label="Colours"><div id="checks"></div><div id="roles"></div></section></div>
+      <section aria-labelledby="g1"><div class="head"><h2 id="g1">Every screen</h2><p>Click one to open it above.</p></div><ul class="strip" id="strip"></ul></section>
+      <section class="duo" id="finish" aria-labelledby="g2"><div><p class="eyebrow">FINISH</p><h2 id="g2">Save, install, share.</h2><p>Your work is kept in this browser as you go.</p>
+          <div class="row"><button type="button" class="button button-primary" id="install">Install on your Pocket</button><button type="button" class="tool" id="save">Save theme file</button><button type="button" class="tool" id="share">Copy link</button><label class="tool">Open a file<input id="open" type="file" accept=".json,.bin,application/json" class="sr"></label></div><div id="finish-result" aria-live="polite"></div></div>
+        <form class="panel" id="submit-form"><h3>Submit to the gallery</h3><label>Your name or nickname (public, optional)<input name="author" maxlength="60" autocomplete="nickname"></label><label>A few words about it (optional)<textarea name="note" rows="3" maxlength="600"></textarea></label>
+          <label class="check"><input type="checkbox" name="rights" value="yes" required> I made this theme and release it for anyone to use (CC0).</label>
+          <details class="small"><summary>What is stored when you submit</summary><p>The file, what you typed here, and the date. If it is approved, the file and these details become public. There is no account and we do not ask for an email address. To limit spam, a scrambled code of your internet address is kept for about a day; the key to it is then deleted.</p></details>
+          <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+          <button type="submit" class="button button-primary">Submit for review</button><div class="form-result"></div></form></section>
+    </main>
+    <footer><a class="brand" href="./" aria-label="Tau home">τ<span>tau</span></a><span>MADE FOR LISTENING</span><a href="https://github.com/alfatreze/Tau-Alpha">SOURCE ↗</a></footer>
+    <script type="module" src="/src/theme-editor.js"></script>
+  </body>
+</html>

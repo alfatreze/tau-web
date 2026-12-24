@@ -1,0 +1,43 @@
+// One running player on a canvas, with Pocket buttons.
+import { load, KEY, W, H } from './screens.mjs';
+import { meterFile } from '../card/install.js';
+const base = import.meta.env?.BASE_URL ?? './', get = async (n, how) => { const r = await fetch(`${base}player/${n}`); if (!r.ok) throw new Error('The preview could not be loaded'); return how === 'json' ? r.json() : new Uint8Array(await r.arrayBuffer()); };
+let once;
+export const files = () => once ??= Promise.all([get('screens.wasm').then(b => WebAssembly.compile(b)), get('tau-packs.bin'), get('cover.timg'), get('presets.json', 'json')]).then(([wasm, packs, cover, pre]) => ({ wasm, packs, cover, presets: Object.fromEntries(Object.entries(pre).map(([k, v]) => [k, new Uint8Array(v)])) })).catch(e => { once = undefined; throw e; });
+/* extra: checked packages (readPackage) to add to the seven built-in meters */
+export async function player(extra = []) {
+  const f = await files(), s = await load(f.wasm), presets = { ...f.presets };
+  for (const p of extra) for (const [n, b] of p.files) if (n.startsWith('presets/')) presets[`tau-presets/${p.entry.id.slice(0, 8)}/${n.slice(8)}`] = b;
+  if (!s.boot({ meters: extra.length ? meterFile(f.packs, extra) : f.packs, cover: f.cover, presets })) throw new Error('The player refused the meter list');
+  return s;
+}
+export function paint(canvas, s) { if (canvas.width !== W) { canvas.width = W; canvas.height = H; } canvas.getContext('2d').putImageData(new ImageData(s.pixels(), W, H), 0, 0); }
+export const calm = matchMedia('(prefers-reduced-motion: reduce)');
+export class Live {
+  constructor(canvas) { this.canvas = canvas; this.s = null; this.keys = 0; this.wanted = !calm.matches; this.seen = true; this.last = 0; this.raf = 0; new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.wake(); }).observe(canvas); document.addEventListener('visibilitychange', () => this.wake()); }
+  set(s) { this.s = s; this.draw(); this.wake(); }
+  play(on) { this.wanted = on; this.wake(); }
+  draw() { if (this.s) paint(this.canvas, this.s); }
+  wake() { if (!this.raf && this.s && this.seen && !document.hidden && (this.wanted || this.keys)) { this.last = performance.now(); this.raf = requestAnimationFrame(t => this.tick(t)); } }
+  tick(t) {
+    this.raf = 0; if (!this.s) return; const ms = Math.min(50, Math.max(1, Math.round(t - this.last))); this.last = t; this.s.step(ms, this.keys); this.draw(); this.onframe?.();
+    if (this.seen && !document.hidden && (this.wanted || this.keys)) this.raf = requestAnimationFrame(x => this.tick(x));
+  }
+  key(name, down) { if (down) this.keys |= KEY[name]; else this.keys &= ~KEY[name]; if (!this.wanted && !down && this.s) { this.s.run(260, this.keys); this.draw(); } this.wake(); }
+}
+const PAD = [['l1', 'L', 'Shoulder left'], ['up', '▲', 'Up'], ['r1', 'R', 'Shoulder right'], ['left', '◀', 'Left'], ['down', '▼', 'Down'], ['right', '▶', 'Right'], ['x', 'X', 'X'], ['y', 'Y', 'Y'], ['a', 'A', 'A'], ['b', 'B', 'B'], ['select', 'SELECT', 'Select'], ['start', 'START', 'Start']];
+const BOARD = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', a: 'a', b: 'b', x: 'x', y: 'y', l: 'l1', r: 'r1', Enter: 'start', Backspace: 'select' };
+export function pad(live, root) {
+  root.classList.add('pad'); root.setAttribute('role', 'group'); root.setAttribute('aria-label', 'Pocket buttons');
+  for (const [k, face, label] of PAD) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = face; b.className = 'pad-' + k; b.setAttribute('aria-label', label); let held = false;
+    const up = () => { if (held) { held = false; live.key(k, false); b.classList.remove('is-down'); } };
+    b.addEventListener('pointerdown', e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch { /* a click made by a script has no pointer */ } held = true; b.classList.add('is-down'); live.key(k, true); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) b.addEventListener(n, up);
+    b.addEventListener('click', e => { if (e.detail === 0) { live.key(k, true); setTimeout(() => live.key(k, false), 70); } });         // from the keyboard
+    root.append(b);
+  }
+  const c = live.canvas; c.tabIndex = 0;
+  c.addEventListener('keydown', e => { const k = BOARD[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); if (!e.repeat) live.key(k, true); });
+  c.addEventListener('keyup', e => { const k = BOARD[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) live.key(k, false); }); c.addEventListener('blur', () => { live.keys = 0; });
+}

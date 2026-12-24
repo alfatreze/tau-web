@@ -16,17 +16,35 @@ npm run build
 npm run preview
 ```
 
-## Meter Lab
+## Pages
 
-Open `meters.html` through the development server or deployed site to see rotating factory presets and preview Tau Alpha's seven built-in meters. The grid links to the official `.tmeter` packages, the full editor and the submission form. The package check inspects the ZIP directory locally. Use the [Meter SDK](https://github.com/alfatreze/tau-alpha-meter-sdk) for conformance and custom-meter rendering.
+| Page | What it does |
+|---|---|
+| `meters.html` | The player running live, the built-in and community meters, a check for your own `.tmeter`, install, submit |
+| `themes.html` | Theme gallery, install up to four, submit |
+| `theme-editor.html` | Make a theme and see it on every player screen |
+| `admin.html` | The owner's review queue; needs the admin key |
 
-The browser lab is a separately distributed copy from Tau Alpha commit `2db914940caf64e78f8e7ab3ca9249bca3fa1119`. Its upstream license and provenance manifest are in [public/meter-lab](public/meter-lab/). Standalone meter downloads link to the upstream catalog and retain the terms inside each package.
+The previews are not drawings. `public/player/screens.wasm` is Tau Alpha's own screen code compiled for the browser (`tools/screens/` in the Tau Alpha repository, compared there with real Pocket screenshots). Community meters run inside it on a small RISC-V interpreter. Refresh it, the built-in meters, the palette and the Meter Lab with:
 
-## Publishing with GitHub Pages
+```sh
+python3 tools/sync-tau.py ../tau-alpha RELEASE_ZIP
+node tools/role-use.mjs
+```
 
-The `main` branch deploys automatically through GitHub Actions. In the repository settings, open **Pages** and set the build and deployment source to **GitHub Actions**. Once the first workflow finishes, the site is available at `https://alfatreze.github.io/tau-web/`.
+Card and file handling is in `src/card/`. Its output is compared byte for byte with Tau Alpha's Python tools (`npm test`). Add `?practice` to the address of any page to try installing on a pretend card in the browser.
 
-The build uses relative asset paths so the same bundle can later run at a custom domain such as `tauproject.live` without a path-prefix rebuild. Add a purchased domain in the Pages settings and configure its DNS at the registrar when you're ready.
+## Submissions and hosting
+
+One Cloudflare Worker (`worker/`, `wrangler.jsonc`) serves the site and its API: D1 keeps the records, KV the files. A second tiny Worker (`worker/redirect/`) sends the bare domain to `alpha.`. An upload is checked and stored, never run on the server, and is public only after the owner approves it.
+
+```sh
+npm run build
+npx wrangler deploy
+npx wrangler secret put ADMIN_KEY      # once: at least 16 characters; until then the review page is closed
+```
+
+Locally: put `ADMIN_KEY=...` in `.dev.vars`, run `npx wrangler d1 execute tau-site --local --file worker/schema.sql`, then `npx wrangler dev`.
 
 ## License and credits
 
@@ -41,8 +59,9 @@ The build uses relative asset paths so the same bundle can later run at a custom
 | Pocket casing, controls, board model, and screen mask | **AGPL-3.0** as declared by Pocket Sync; not covered by this repository's MIT grant. The exact upstream source files are bundled unchanged, and the full license is included at [`public/licenses/pocket-sync/AGPL-3.0.txt`](public/licenses/pocket-sync/AGPL-3.0.txt). See [`ATTRIBUTION.md`](ATTRIBUTION.md) and the deployed [asset notice](public/assets/pocket-sync/NOTICE.md). | `public/assets/pocket-sync/` and `public/assets/pocket-sync-board.glb`; source mapped to a pinned upstream commit in [`ATTRIBUTION.md`](ATTRIBUTION.md) |
 | Five demo music tracks | **CC0**; individual creators and source pages are listed in [`ATTRIBUTION.md`](ATTRIBUTION.md). | `public/assets/music/`; OpenGameArt |
 | Three.js | **MIT**; browser runtime dependency. | [Three.js](https://github.com/mrdoob/three.js) |
+| Player screens and built-in meters | **Apache-2.0** with the notices of Tau Alpha, in [`public/player/`](public/player/). | [Tau Alpha](https://github.com/alfatreze/Tau-Alpha) |
 | Vite | **MIT**; build/development tool only, not shipped as a browser dependency. | [Vite](https://github.com/vitejs/vite) |
-| Space Grotesk, DM Mono, Instrument Serif | **SIL Open Font License 1.1 (OFL)**; loaded from Google Fonts. | [Google Fonts](https://fonts.google.com/) |
+| Space Grotesk, DM Mono, Instrument Serif | **SIL Open Font License 1.1 (OFL)**; served from this site. | [Fontsource](https://fontsource.org/) |
 
 Pocket Sync declares AGPL-3.0 for its project, and these model files are distributed under those terms. The model is served as a separately licensed asset; the website's MIT license does not replace the model license, and the model's license does not automatically relicense unrelated Tau Web code. The deployed site provides the model files in their original source/interchange forms, the AGPL text, and nearby source/license directions. Asset-level provenance is documented in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 

@@ -1,10 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <meta name="description" content="Tau Alpha specifications for openFPGA, Cymo audio, Halcyon EQ, Helios UI, Talos graphics, meter packages and SD-card formats.">
-  <title>Tau Alpha — Specifications</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tau Alpha: specifications</title>
+    <meta name="description" content="How Tau Alpha 0.8.0 works on the Analogue Pocket: audio path, graphics engine, meters, themes and card formats.">
+    <meta name="theme-color" content="#071011">
+    <link rel="canonical" href="https://alpha.tau-six2eight.com/technical">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Tau">
+    <meta property="og:title" content="Tau Alpha: specifications">
+    <meta property="og:description" content="How Tau Alpha 0.8.0 works on the Analogue Pocket: audio path, graphics engine, meters, themes and card formats.">
+    <meta property="og:url" content="https://alpha.tau-six2eight.com/technical">
+    <meta property="og:image" content="https://alpha.tau-six2eight.com/social-card.png">
+    <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="./src/technical.css">
   <link rel="stylesheet" href="./src/technical-overrides.css">
 </head>
@@ -19,7 +30,7 @@
       <p class="eyebrow">TAU ALPHA / SPECIFICATIONS</p>
       <h1 id="technical-title">Small hardware.<br><em>Serious care.</em></h1>
       <p class="intro">Tau Alpha runs a music player on the Analogue Pocket’s FPGA. A RISC-V soft CPU handles formats, the library and the interface. Dedicated circuits handle parts of audio decoding, output, metering and graphics.</p>
-      <div class="evidence-key" aria-label="Release and source"><a class="confirmed" href="https://github.com/alfatreze/Tau-Alpha/releases/tag/v0.7.5">● Stable v0.7.5 / 23 Nov 2026 ↗</a><a class="verified" href="#development">◆ Later development and evidence status ↓</a></div>
+      <div class="evidence-key" aria-label="Release and source"><a class="confirmed" href="https://github.com/alfatreze/Tau-Alpha/releases/tag/v0.8.0">● Stable v0.8.0 / 20 Dec 2026 ↗</a><a class="verified" href="#development">◆ What comes next ↓</a></div>
     </section>
 
     <section class="system-map" aria-label="Tau system map"><span>SD card / APF</span><i aria-hidden="true">→</i><span>VexRiscv + decode assists</span><i aria-hidden="true">→</i><strong>Cymo + Halcyon</strong><i aria-hidden="true">→</i><span>48 kHz I²S output</span><span class="map-secondary">Player 2 firmware <i aria-hidden="true">→</i> Helios UI framework <i aria-hidden="true">→</i> Talos draw engine <i aria-hidden="true">→</i> SDRAM framebuffer <i aria-hidden="true">→</i> 400 × 360 / 60 Hz</span></section>
@@ -30,72 +41,72 @@
         <article><span>CPU</span><strong>VexRiscv</strong><p>66.667 MHz RV32IM softcore without an FPU. Player 2 keeps the audio refill path in fast memory and schedules UI and meter work around playback.</p></article>
         <article><span>VIDEO</span><strong>400 × 360</strong><p>RGB565 in SDRAM, with a 512-pixel stride. The 12 MHz pixel clock yields 60 Hz scanout. The internal image scales 4× to the Pocket panel.</p></article>
         <article><span>MEMORY</span><strong>192 KiB on-chip</strong><p>32 MB SDRAM at 100 MHz for framebuffers and graphics work, and 32 MiB PSRAM for cold firmware, library data and other working storage.</p></article>
-        <article><span>DEVICE</span><strong>Cyclone V</strong><p>5CEBA4F23C8. The stable package declares openFPGA framework 1.1 and Dock support. Link and sleep are disabled.</p></article>
+        <article><span>DEVICE</span><strong>Cyclone V</strong><p>5CEBA4F23C8. The stable package declares openFPGA framework 1.1 and Dock support. Sleep is supported and resumes the exact position. The link port is not used.</p></article>
       </div>
     </section>
 
     <section class="section-block audio" aria-labelledby="audio-title">
       <div class="section-intro"><p class="eyebrow">02 / AUDIO PATH</p><h2 id="audio-title">Keep the queue fed.</h2><p>The system is deliberately conservative: visuals may simplify before a PCM buffer can become late.</p></div>
       <div class="feature-list">
-        <article><b>MP3</b><span>Helix decodes CBR and VBR MPEG-1/2 Layer III. The FPGA assists the synthesis-window stage with a bit-exact software fallback.</span></article>
+        <article><b>MP3</b><span>Mera, Tau’s own fixed-point decoder, plays CBR and VBR MPEG-1, 2 and 2.5 Layer III. The FPGA assists the synthesis-window stage with a bit-exact software fallback.</span></article>
         <article><b>FLAC</b><span>Up to 48 kHz at 8, 16, 20 or 24 bits. Hardware assists LPC and fixed-predictor reconstruction, with software fallback. Gapless FLAC is supported.</span></article>
         <article><b>Audio priority</b><span>The player checks output headroom before nonessential visual work. The hardware ring reader consumes PCM from PSRAM, with about 1.1 seconds of usable ring capacity at 44.1 kHz. FPGA measurements feed the level, spectrum and stereo-statistics meters.</span></article>
-        <article><b>Playback speed</b><span>MP3 varispeed changes pitch with speed. The separate WSOLA tempo mode preserves pitch. The release notes report clicks above 1.75× tempo. FLAC runs at 1×.</span></article>
+        <article><b>Playback speed</b><span>MP3 varispeed changes pitch with speed. The separate WSOLA tempo mode preserves pitch. Tempo can still click above 1.75×. FLAC runs at 1×.</span></article>
       </div>
     </section>
 
     <section class="engine-panel cymo-panel" id="cymo" aria-labelledby="cymo-title">
       <div class="engine-heading"><div class="mini-product"><svg class="cymo-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 34h10l6-17 10 31 8-24 5 10h9"/><circle cx="8" cy="34" r="3"/><circle cx="56" cy="34" r="3"/></svg><span>CYMO</span><small>AUDIO ENGINE</small></div><h2 id="cymo-title">One path for the sound.</h2><p>Cymo coordinates decoded PCM through rate control, resampling, gain and output. Halcyon shapes the sound in the FPGA.</p></div>
       <div class="engine-columns"><article><h3>Rate conversion</h3><p>A 160-phase, 32-tap polyphase FIR converts 44.1 kHz sources at normal speed to the Pocket’s 48 kHz output. Other rates bypass this FIR.</p></article><article><h3>Volume and ReplayGain</h3><p>Volume follows a dB taper with a click-free ramp. ReplayGain reads track or album tags, and the gain stage also handles fades.</p></article><article><h3>Halcyon EQ</h3><p>Six controls and eight loudness-matched presets with a live response curve and automatic preamp. The FPGA implements 17 biquad stages per channel with 24-bit coefficients.</p></article></div>
-      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/features/CYMO_AUDIO_ENGINE.md">Cymo audio audit ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/features/CYMO_HALCYON_SPEC.md">Halcyon specification ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/features/CYMO_TEMPO_INTEGRATION.md">Tempo design ↗</a></p>
+      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/specs/features/audio/CYMO_AUDIO_ENGINE.md">Cymo audio audit ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/specs/features/audio/CYMO_HALCYON_SPEC.md">Halcyon specification ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/specs/features/audio/CYMO_TEMPO_INTEGRATION.md">Tempo design ↗</a></p>
     </section>
 
     <section class="section-block helios" id="helios" aria-labelledby="helios-title">
       <div class="section-intro"><div class="mini-product"><svg class="helios-logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="9"/><path d="M32 7v9m0 32v9M7 32h9m32 0h9M14.3 14.3l6.4 6.4m22.6 22.6 6.4 6.4m0-35.4-6.4 6.4M20.7 43.3l-6.4 6.4M14 38c8 8 28 8 36 0M14 45c8 8 28 8 36 0"/></svg><span>HELIOS</span><small>UI FRAMEWORK</small></div><h2 id="helios-title">Draw at the right moment.</h2><p>Helios is Tau’s lightweight graphical UI library over Talos. Named screen regions mark themselves dirty; a single flush point turns those changes into Talos commands when the video beam makes it safe.</p></div>
       <div class="phase-grid"><article><span>H0</span><h3>Frame timing</h3><p>Vblank and a frame counter cross into the system clock domain so firmware can synchronize drawing with scanout.</p><small class="confirmed">● HARDWARE-CONFIRMED</small></article><article><span>H1</span><h3>Beam-aware regions</h3><p>Helios redraws only the regions that changed. Partial updates can wait for scanout to pass before writing.</p><small class="confirmed">● HARDWARE-CONFIRMED</small></article><article><span>H2</span><h3>Double buffer</h3><p>Full redraws can swap framebuffer pointers at vblank. Full-repaint meters compose off-screen before presenting their regions.</p><small class="confirmed">● SHIPPED</small></article></div>
-      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/HELIOS.md">Helios architecture ↗</a></p>
+      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/specs/reference/HELIOS.md">Helios architecture ↗</a></p>
     </section>
 
     <section class="engine-panel" id="talos" aria-labelledby="talos-title">
       <div class="engine-heading"><div class="mini-product"><svg class="talos-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 16h40v8H12zM12 29h40v8H12zM12 42h28v8H12zM45 42h7v8h-7z"/></svg><span>TALOS</span><small>2D DRAW ENGINE</small></div><h2 id="talos-title">Draw commands in hardware.</h2><p>Firmware queues operations through memory-mapped registers. Talos expands them into writes to the RGB565 framebuffer while SDRAM arbitration prioritizes scanout.</p></div>
       <div class="engine-flow" aria-label="Talos command flow"><span>Firmware</span><i aria-hidden="true">→</i><span>MMIO</span><i aria-hidden="true">→</i><span>256-entry FIFO</span><i aria-hidden="true">→</i><span>Talos</span><i aria-hidden="true">→</i><span>SDRAM</span></div>
-      <div class="engine-columns"><article><h3>Draw operations</h3><p>Runs, rectangles, glyphs, copy, palette and scaled blits, rounded rectangles and meter columns move common work off the CPU.</p></article><article><h3>Fences and bursts</h3><p>The 0.7 series replaced the SDRAM controller and graphics memory path. A hardware fence lets firmware wait for queued work, and burst copy moves pixels in batches.</p></article><article><h3>Alpha blending</h3><p>The shipped blend path fades the Winamp Scope trail and supports cross-fades between settings pages.</p></article></div>
-      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/TALOS.md">Talos graphics reference ↗</a><a href="#development">Talos v2 development ↓</a></p>
+      <div class="engine-columns"><article><h3>Draw operations</h3><p>Runs, rectangles, glyphs, copy, palette and scaled blits, rounded rectangles and meter columns move common work off the CPU.</p></article><article><h3>Fences and bursts</h3><p>Version 0.8 ships a rewritten engine, Talos v2. A hardware fence lets firmware wait for queued work, and burst copy moves pixels in batches.</p></article><article><h3>Alpha blending</h3><p>The shipped blend path fades the Winamp Scope trail and supports cross-fades between settings pages.</p></article></div>
+      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/specs/reference/TALOS.md">Talos graphics reference ↗</a></p>
     </section>
 
     <section class="section-block" id="meter-packs" aria-labelledby="pack-title">
-      <div class="section-intro"><p class="eyebrow">METER SDK / ALPHA 0.7.5</p><h2 id="pack-title">A home for new meters.</h2><p>Seven meters ship with Alpha. A user pack can replace the built-in list with a selection of up to 64. Alpha loads a meter’s code when selected and remembers its settings by identity.</p></div>
+      <div class="section-intro"><p class="eyebrow">METER SDK / ALPHA 0.8.0</p><h2 id="pack-title">A home for new meters.</h2><p>Seven meters ship with Alpha. A user pack can replace the built-in list with a selection of up to 64. Alpha loads a meter’s code when selected and remembers its settings by identity.</p></div>
       <div class="feature-list">
         <article><b>Pack and ABI</b><span>The SDK builds a <code>.tmeter</code> package per meter and composes compatible packages into the <code>TPKB</code> v2 card file. Its composer adds Winamp Bars as the fallback. Alpha greys out meters requiring a newer build.</span></article>
         <article><b>Audio input</b><span>The host provides levels, spectrum and stereo statistics from the PCM path. Meter frames can yield when the audio path needs more headroom.</span></article>
         <article><b>Recovery and trust</b><span>A 300 ms hardware watchdog and safe-start fallback handle hangs. Meter packages contain native code with player access, so install packages only from authors you trust.</span></article>
-        <article><b>Preview and test</b><span>The SDK checks conformance and renders previews. The web lab runs the built-in meters against a demo signal. Its rendering is a preview and its cost estimates are models.</span></article>
+        <article><b>Preview and test</b><span>The SDK checks conformance and renders previews. The <a href="./meters.html">meter pages</a> run the player’s own screens and the real meter code in your browser, against a demo signal.</span></article>
       </div>
-      <p class="cymo-links"><a href="./meters.html">Open the Meter Lab ↗</a><a href="https://github.com/alfatreze/tau-alpha-meter-sdk">Meter SDK ↗</a><a href="https://github.com/alfatreze/tau-alpha-meters">Meter source and packages ↗</a></p>
+      <p class="cymo-links"><a href="./meters.html">See and install meters ↗</a><a href="https://github.com/alfatreze/tau-alpha-meter-sdk">Meter SDK ↗</a><a href="https://github.com/alfatreze/tau-alpha-meters">Meter source and packages ↗</a></p>
     </section>
 
     <section class="section-block" id="pocket-controls" aria-labelledby="controls-title">
       <div class="section-intro"><p class="eyebrow">ON POCKET / NOW PLAYING</p><h2 id="controls-title">Controls at a glance.</h2><p>These are the controls on the physical Pocket. Open Settings → Controls for the on-device reference.</p></div>
       <dl class="storage-grid">
-        <div><dt>Transport</dt><dd>A plays or pauses. B restarts the track. Left and Right change track on tap and seek when held. Up and Down adjust volume.</dd></div>
+        <div><dt>Transport</dt><dd>A plays or pauses. B restarts the track. Left and Right change track on tap and scrub when held. Up and Down adjust volume.</dd></div>
         <div><dt>Library and settings</dt><dd>Tap Select for the library or Start for Settings. Select + Up or Down changes album. Select + L cycles repeat.</dd></div>
         <div><dt>Appearance and EQ</dt><dd>L and R step accent colours. Y steps through Halcyon EQ presets and Off.</dd></div>
         <div><dt>Meters</dt><dd>X cycles meters. Start + X opens the active meter’s configuration. Select + X changes its preset, and Select + Y toggles fullscreen.</dd></div>
       </dl>
-      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/fw2/README.md#player-2-keys-now-playing-the-old-players-assignments-where-the-feature-exists">Player 2 key reference ↗</a></p>
+      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/fw2/README.md#player-2-keys-now-playing-the-old-players-assignments-where-the-feature-exists">Player 2 key reference ↗</a></p>
     </section>
 
     <section class="section-block" id="storage" aria-labelledby="storage-title">
       <div class="section-intro"><p class="eyebrow">SD CARD / FORMATS</p><h2 id="storage-title">What lives on the card.</h2><p>Normal and Diagnostics share music, library data and supported appearance assets. Each core has its own firmware and settings. The release manifest describes which paths an installer owns or preserves.</p></div>
       <dl class="storage-grid">
         <div><dt>Core package</dt><dd><code>bitstream.rbf_r</code> and openFPGA JSON go under <code>Cores/</code>. The matching <code>tau.rom</code>, cold firmware and built-in meter bin live under the per-core path in <code>Assets/tau/</code>.</dd></div>
-        <div><dt>Music and library</dt><dd><code>Assets/tau/common/</code> holds music, <code>tau-library.tdb</code>, and optional <code>tau-names.bin</code> and <code>tau-names.json</code>. The generated <code>TLIB</code> index supplies browsing and queues. Name maps preserve originals alongside Pocket-safe filenames. Unsupported glyphs are transliterated for display. Shift-JIS tag detection is unavailable in 0.7.5.</dd></div>
-        <div><dt>Artwork and appearance</dt><dd>Album folders can carry pre-scaled, palette-indexed <code>TIM1</code> covers. An embedded baseline JPEG is the fallback. <code>tau-assets.bin</code> can supply themes and compatible appearance data.</dd></div>
+        <div><dt>Music and library</dt><dd><code>Assets/tau/common/</code> holds music, <code>tau-library.tdb</code>, and optional <code>tau-names.bin</code> and <code>tau-names.json</code>. The generated <code>TLIB</code> index supplies browsing and queues. Name maps preserve originals alongside Pocket-safe filenames. Unsupported glyphs are transliterated for display. Shift-JIS tags are not detected.</dd></div>
+        <div><dt>Artwork and appearance</dt><dd>Album folders can carry pre-scaled, palette-indexed <code>TIM1</code> covers. An embedded baseline JPEG is the fallback. <code>tau-assets.bin</code> can hold up to four extra themes: <a href="./theme-editor.html">make one here ↗</a>.</dd></div>
         <div><dt>Meters and presets</dt><dd>Optional <code>Assets/tau/common/tau-meters.bin</code> is the <code>TPKB</code> v2 pack list in APF slot 10. Separate preset files live under <code>tau-presets/</code>.</dd></div>
         <div><dt>Per-meter settings</dt><dd><code>Saves/tau/&lt;core&gt;/tau-meter-settings.bin</code> is a <code>TMSF</code> v1 save in slot 11. The Pocket creates the 8,192-byte file as needed and writes it at Quit or power-off. Two CRC-checked generations protect tuning data.</dd></div>
-        <div><dt>Updating</dt><dd>Use Tau Omega 0.6.1 or later for installing Alpha 0.7.5 via Omega. Preserve the user meter bin, presets and settings when updating. A wrong-size settings file can block startup.</dd></div>
+        <div><dt>Updating</dt><dd>Installing Alpha 0.8.0 with Tau Omega needs Omega 0.6.8 or newer. Preserve the user meter bin, presets and settings when updating. A wrong-size settings file can block startup.</dd></div>
       </dl>
-      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.7.5/tau-compat.json">Release compatibility manifest ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.7.5/SHA256SUMS.txt">Release checksums ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/guide/MEDIA_AND_TOOLS.md">Media tools ↗</a><a href="https://github.com/alfatreze/Tau-Omega/releases/tag/v0.6.1">Omega compatibility release ↗</a></p>
+      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.8.0/tau-compat.json">Release compatibility manifest ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.8.0/SHA256SUMS.txt">Release checksums ↗</a><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/guide/MEDIA_AND_TOOLS.md">Media tools ↗</a><a href="https://github.com/alfatreze/Tau-Omega/releases/tag/v0.6.8">Tau Omega 0.6.8 ↗</a></p>
     </section>
 
     <section class="section-block" id="diagnostics" aria-labelledby="diagnostics-title">
@@ -105,30 +116,30 @@
         <article><b>Test method</b><span>Host tests cover firmware and formats. RTL simulation checks hardware behavior. Quartus fitting checks placement and timing. Pocket runs capture real behavior and counters.</span></article>
         <article><b>Example measurement</b><span>In a historical Pocket test, a pre-scaled cover loaded in about 90 ms. Embedded JPEG decoding took 2.6–15.8 s for the measured images. Actual times depend on the files and card.</span></article>
       </div>
-      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.7.5/docs/PERFORMANCE.md">Measurements and context ↗</a><a href="./#releases">Get TAU Diagnostics ↓</a></p>
+      <p class="cymo-links"><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/specs/reference/PERFORMANCE.md">Measurements and context ↗</a><a href="./#releases">Get TAU Diagnostics ↓</a></p>
     </section>
 
     <section class="branch-lab" id="development" aria-labelledby="branch-title">
-      <p class="eyebrow">TAU ALPHA / AFTER V0.7.5</p><h2 id="branch-title">In development.</h2>
-      <p class="development-intro">The items below are source changes, prototypes or plans. Check the stable release notes for what is available to install.</p>
+      <p class="eyebrow">TAU ALPHA / AFTER V0.8.0</p><h2 id="branch-title">What comes next.</h2>
+      <p class="development-intro">These are plans and open points, not promises. The release notes say what you can install today.</p>
       <div class="branch-grid">
-        <article><span>ON MAIN / UNRELEASED</span><h3>Playback fixes</h3><p>Source changes correct playback rate for non-44.1 kHz material and route mono MP3 through the hardware synthesis-window unit. The public handoff records host verification. Later project notes record both passing in Pocket development builds, with noise at 22.05 kHz still open.</p><a href="https://github.com/alfatreze/Tau-Alpha/commit/b9366e47">Read the development handoff ↗</a></article>
-        <article><span>RESEARCH / REFERENCE MODEL</span><h3>Mera MP3 decoder</h3><p>Work on the next decoder combines a minimp3-derived front end with a new fixed-point back end. Profiling, reference math and window-unit validation inform the design. Stable uses Helix.</p><a href="https://github.com/alfatreze/Tau-Alpha/blob/b9366e47/docs/features/MP3_DECODER_V2_PLAN_2026-11-25.md">Read the decoder plan ↗</a></article>
-        <article><span>MODEL / CONTRACT UNDER REVIEW</span><h3>Talos v2</h3><p>The v0.1 reference model produced zero unapproved differences across 1,013 differential vectors. The proposed v0.2 contract remains unmerged. A replacement RTL implementation and Pocket validation are still ahead.</p><a href="https://github.com/alfatreze/Tau-Alpha/blob/b9366e47/docs/features/TALOS_ENGINE_V2_DIFFERENTIAL_RESULTS_2026-11-25.md">Read the differential results ↗</a></article>
-        <article><span>EXPERIMENTAL BRANCH</span><h3>800 × 720 scanout</h3><p>The <code>test/720</code> branch explores doubled output from a 400 × 360 source. A native 800 × 720 framebuffer remains a separate proposal.</p><a href="https://github.com/alfatreze/Tau-Alpha/tree/test%2F720">Inspect test/720 ↗</a></article>
+        <article><span>PLANNED FOR 0.9</span><h3>The ordered list</h3><p>The project keeps one public list of what is next, with the state of each item.</p><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/project/ROADMAP.md">Read the roadmap ↗</a></article>
+        <article><span>BEING STUDIED</span><h3>More writing systems</h3><p>Japanese, Chinese and Korean names show in Latin letters today. Fonts and sizes for drawing them on the Pocket are being measured.</p></article>
+        <article><span>WAITING FOR A POCKET TEST</span><h3>Theme files</h3><p>The player can read extra themes from the card. The format is tested on a computer; no Pocket result is recorded yet, so theme installs are marked experimental.</p><a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/specs/reference/THEME_FILE_FORMAT.md">Read the format ↗</a></article>
+        <article><span>KNOWN LIMITS</span><h3>Tempo above 1.75×</h3><p>The pitch-preserving tempo is clean at usual speeds. Above 1.75× you may hear clicks.</p></article>
       </div>
     </section>
 
     <section class="source-lineage" id="lineage" aria-labelledby="lineage-title">
       <div><p class="eyebrow">06 / SOURCE LINEAGE</p><h2 id="lineage-title">Built in public,<br><em>with credit.</em></h2><p>These links describe external lineage for the Tau hardware products, not dependencies of this website. Every component keeps its own license; Tau Web's MIT grant does not replace them.</p></div>
       <div class="source-window" aria-label="Source projects"><div class="source-track">
-        <a href="https://github.com/harpmudd/HarpMudd.mp3player">HarpMudd MP3 Player <span>MIT / upstream base</span></a><a href="https://github.com/ultraembedded/libhelix-mp3">Helix MP3 decoder <span>RPSL 1.0 / decoder</span></a><a href="https://github.com/SpinalHDL/VexRiscv">VexRiscv <span>MIT / soft CPU</span></a><a href="https://spinalhdl.github.io/SpinalDoc-RTD/master/SpinalHDL/Introduction/License.html">SpinalHDL <span>LGPL core / MIT lib</span></a><a href="https://github.com/richgel999/picojpeg">picojpeg <span>Public domain / MIT alternative</span></a><a href="https://github.com/rsms/inter/blob/master/LICENSE.txt">Inter <span>SIL OFL 1.1 / font ROM</span></a><a href="https://www.analogue.co/developer">Analogue Pocket Framework <span>APF license + Pocket EULA</span></a><a href="https://github.com/alfatreze/Tau-Alpha">Tau Alpha <span>music core</span></a><a href="https://github.com/alfatreze/Tau-Omega">Tau Omega <span>desktop companion</span></a>
-        <a aria-hidden="true" href="https://github.com/harpmudd/HarpMudd.mp3player">HarpMudd MP3 Player <span>MIT / upstream base</span></a><a aria-hidden="true" href="https://github.com/ultraembedded/libhelix-mp3">Helix MP3 decoder <span>RPSL 1.0 / decoder</span></a><a aria-hidden="true" href="https://github.com/SpinalHDL/VexRiscv">VexRiscv <span>MIT / soft CPU</span></a><a aria-hidden="true" href="https://spinalhdl.github.io/SpinalDoc-RTD/master/SpinalHDL/Introduction/License.html">SpinalHDL <span>LGPL core / MIT lib</span></a><a aria-hidden="true" href="https://github.com/richgel999/picojpeg">picojpeg <span>Public domain / MIT alternative</span></a><a aria-hidden="true" href="https://github.com/rsms/inter/blob/master/LICENSE.txt">Inter <span>SIL OFL 1.1 / font ROM</span></a><a aria-hidden="true" href="https://www.analogue.co/developer">Analogue Pocket Framework <span>APF license + Pocket EULA</span></a><a aria-hidden="true" href="https://github.com/alfatreze/Tau-Alpha">Tau Alpha <span>music core</span></a><a aria-hidden="true" href="https://github.com/alfatreze/Tau-Omega">Tau Omega <span>desktop companion</span></a>
+        <a href="https://github.com/harpmudd/HarpMudd.mp3player">HarpMudd MP3 Player <span>MIT / upstream base</span></a><a href="https://github.com/lieff/minimp3">minimp3 <span>CC0 / MP3 front end</span></a><a href="https://github.com/SpinalHDL/VexRiscv">VexRiscv <span>MIT / soft CPU</span></a><a href="https://spinalhdl.github.io/SpinalDoc-RTD/master/SpinalHDL/Introduction/License.html">SpinalHDL <span>LGPL core / MIT lib</span></a><a href="https://github.com/richgel999/picojpeg">picojpeg <span>Public domain / MIT alternative</span></a><a href="https://github.com/floriankarsten/space-grotesk">Space Grotesk <span>SIL OFL 1.1 / font</span></a><a href="https://www.analogue.co/developer">Analogue Pocket Framework <span>APF license + Pocket EULA</span></a><a href="https://github.com/alfatreze/Tau-Alpha">Tau Alpha <span>music core</span></a><a href="https://github.com/alfatreze/Tau-Omega">Tau Omega <span>desktop companion</span></a>
+        <a aria-hidden="true" tabindex="-1" href="https://github.com/harpmudd/HarpMudd.mp3player">HarpMudd MP3 Player <span>MIT / upstream base</span></a><a aria-hidden="true" tabindex="-1" href="https://github.com/lieff/minimp3">minimp3 <span>CC0 / MP3 front end</span></a><a aria-hidden="true" tabindex="-1" href="https://github.com/SpinalHDL/VexRiscv">VexRiscv <span>MIT / soft CPU</span></a><a aria-hidden="true" tabindex="-1" href="https://spinalhdl.github.io/SpinalDoc-RTD/master/SpinalHDL/Introduction/License.html">SpinalHDL <span>LGPL core / MIT lib</span></a><a aria-hidden="true" tabindex="-1" href="https://github.com/richgel999/picojpeg">picojpeg <span>Public domain / MIT alternative</span></a><a aria-hidden="true" tabindex="-1" href="https://github.com/floriankarsten/space-grotesk">Space Grotesk <span>SIL OFL 1.1 / font</span></a><a aria-hidden="true" tabindex="-1" href="https://www.analogue.co/developer">Analogue Pocket Framework <span>APF license + Pocket EULA</span></a><a aria-hidden="true" tabindex="-1" href="https://github.com/alfatreze/Tau-Alpha">Tau Alpha <span>music core</span></a><a aria-hidden="true" tabindex="-1" href="https://github.com/alfatreze/Tau-Omega">Tau Omega <span>desktop companion</span></a>
       </div></div>
-      <p class="lineage-note">For full notices and licensing boundaries, see the Tau Alpha repository’s NOTICE and ATTRIBUTIONS documents.</p>
-      <p class="lineage-note">The homepage uses Abel Santos’s <a href="./assets/pocket-assembly/README.md">Analogue Pocket Assembly export</a>. The retained <a href="./assets/pocket-sync/NOTICE.md">legacy Pocket Sync assets</a> carry their own <a href="./licenses/pocket-sync/AGPL-3.0.txt">AGPL-3.0 license</a>.</p>
+      <p class="lineage-note">For full notices and licensing boundaries, see the Tau Alpha repository’s <a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/NOTICE.md">NOTICE</a> and <a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/legal/ATTRIBUTIONS.md">attributions</a>.</p>
+      <p class="lineage-note">The homepage uses Abel Santos’s <a href="./assets/pocket-assembly/README.md">Analogue Pocket Assembly export</a>.</p>
     </section>
   </main>
-  <footer><span>TAU ALPHA / SPECIFICATIONS</span><span>RELEASE BASELINE V0.7.5</span><a href="./">BACK TO TAU ↑</a></footer>
+  <footer><span>TAU ALPHA / SPECIFICATIONS</span><span>RELEASE BASELINE V0.8.0</span><a href="./">BACK TO TAU ↑</a></footer>
 </body>
 </html>

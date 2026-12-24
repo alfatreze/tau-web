@@ -1,13 +1,182 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Tau is a music-first openFPGA ecosystem for Analogue Pocket." />
-    <title>Tau — keep your Pocket in tune</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tau: keep your Pocket in tune</title>
+    <meta name="description" content="A music player, meters, themes and a desktop companion for the Analogue Pocket.">
+    <meta name="theme-color" content="#071011">
+    <link rel="canonical" href="https://alpha.tau-six2eight.com/">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Tau">
+    <meta property="og:title" content="Tau: keep your Pocket in tune">
+    <meta property="og:description" content="A music player, meters, themes and a desktop companion for the Analogue Pocket.">
+    <meta property="og:url" content="https://alpha.tau-six2eight.com/">
+    <meta property="og:image" content="https://alpha.tau-six2eight.com/social-card.png">
+    <meta name="twitter:card" content="summary_large_image">
   </head>
   <body>
-    <div id="app"></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Tau home">τ<span>tau</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="#experience">Tau Alpha</a>
+      <a href="./meters.html">Meters</a>
+      <a href="./themes.html">Themes</a>
+      <a href="#releases">Downloads</a>
+      <a href="./technical.html">Specifications</a>
+    </nav>
+    <a class="nav-cta" href="#start">Meet Tau <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">MUSIC, MADE PHYSICAL</p>
+        <h1 id="hero-title">Keep your<br><em>Pocket</em> in tune.</h1>
+        <p class="lede">Tau makes the Analogue Pocket feel like your favourite music player—then gives every part of the journey a home.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#ecosystem">Explore the system <span aria-hidden="true">↓</span></a>
+          <button class="text-button" type="button" data-device-action="play" aria-pressed="false">Press play <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="device-stage" aria-label="Interactive 3D Pocket concept">
+        <div class="stage-caption"><span class="status-dot"></span><span id="device-status" aria-live="polite">READY / TAP A TO PLAY</span></div>
+        <div class="control-strip" id="control-strip" aria-label="Pocket controls">
+          <select id="track-select" class="native-control" aria-hidden="true" tabindex="-1">
+            <option value="empacotatron">Empacotatron</option>
+            <option value="bright">Bright EDM loop</option>
+            <option value="city">City loop</option>
+            <option value="hyperton">Hyperton</option>
+            <option value="plingy">Plingy loop</option>
+          </select>
+          <select id="meter-select" class="native-control" aria-hidden="true" tabindex="-1">
+            <option value="wscope">Winamp scope</option>
+            <option value="wbars">Winamp bars</option>
+            <option value="chladni">Chladni</option>
+          </select>
+          <select id="pocket-colour" class="native-control" aria-hidden="true" tabindex="-1">
+            <optgroup label="Classic"><option value="black">Black</option><option value="white">White</option><option value="glow">Glow</option><option value="silver">Silver</option></optgroup>
+            <optgroup label="Pocket editions"><option value="indigo">Indigo</option><option value="red">Red</option><option value="green">Green</option><option value="blue">Blue</option><option value="yellow">Yellow</option><option value="pink">Pink</option><option value="orange">Orange</option></optgroup>
+            <optgroup label="Transparent"><option value="trans_purple">Transparent purple</option><option value="trans_orange">Transparent orange</option><option value="trans_blue">Transparent blue</option><option value="trans_clear">Transparent clear</option><option value="trans_green" selected>Transparent green</option><option value="trans_red">Transparent red</option><option value="trans_smoke">Transparent smoke</option></optgroup>
+            <optgroup label="Aluminum"><option value="aluminium_natural">Aluminum natural</option><option value="aluminium_noir">Aluminum noir</option><option value="aluminium_black">Aluminum black</option><option value="aluminium_indigo">Aluminum indigo</option></optgroup>
+            <optgroup label="GBC"><option value="gbc_kiwi">GBC kiwi</option><option value="gbc_dandelion">GBC dandelion</option><option value="gbc_teal">GBC teal</option><option value="gbc_grape">GBC grape</option><option value="gbc_berry">GBC berry</option><option value="gbc_gold">GBC gold</option></optgroup>
+          </select>
+          <select id="render-select" class="native-control" aria-hidden="true" tabindex="-1">
+            <option value="studio">Studio fidelity</option>
+            <option value="glass">Glass / transmission</option>
+            <option value="matte">Soft matte</option>
+            <option value="noir">Noir contrast</option>
+            <option value="specimen">Specimen wireframe</option>
+          </select>
+          <select id="light-select" class="native-control" aria-hidden="true" tabindex="-1">
+            <option value="gallery">Gallery</option>
+            <option value="theme">Follow finish</option>
+            <option value="sunset">Sunset</option>
+            <option value="midnight">Midnight</option>
+            <option value="disco">Disco motion</option>
+          </select>
+        </div>
+        <audio id="tau-audio" preload="none" src="./assets/music/empacotatron-loop.ogg"></audio>
+        <canvas id="scope-canvas" aria-hidden="true"></canvas>
+        <canvas id="pocket-canvas" tabindex="0" aria-label="Interactive Pocket player" aria-describedby="device-hint" aria-keyshortcuts="Space ArrowLeft ArrowRight ArrowUp ArrowDown X Y"></canvas>
+        <p class="device-hint" id="device-hint">Drag to turn · tap a button<br>Keyboard: Space to play, arrows for track and volume, X for meter, Y for theme<br><a href="./model-lab.html">Explore the model lab ↗</a> · <a href="./assets/pocket-assembly/README.md">Model notes</a></p>
+      </div>
+      <div class="hero-footnote">FOR ANALOGUE POCKET<br>AND THE WAY YOU LISTEN.</div>
+    </section>
+
+    <section class="ticker" aria-label="Tau features"><span>YOUR LIBRARY</span><i></i><span>YOUR THEMES</span><i></i><span>YOUR POCKET</span><i></i><span>YOUR RULES</span><i></i></section>
+
+    <section class="intro" id="ecosystem" aria-labelledby="intro-title">
+      <p class="eyebrow">ONE MUSIC SYSTEM, FOUR WAYS IN</p>
+      <h2 id="intro-title">Everything your<br>music needs. <em>Nothing it doesn’t.</em></h2>
+      <p>From a first play to a perfectly prepared card, Tau is a small collection of purpose-built tools that keep the attention where it belongs: on the music.</p>
+    </section>
+
+    <section class="products" aria-label="Tau products">
+      <article class="product-card alpha"><div class="card-top"><span>01</span><span>POCKET MUSIC PLAYER</span></div><div class="product-mark">τ<sup>α</sup></div><h3>Tau Alpha</h3><p>Play MP3 and FLAC with album art, playlists and Halcyon EQ. Seven live meters ship with Alpha, and you can add more with the meter SDK.</p><a href="#experience">Play it your way <span>↓</span></a></article>
+      <article class="product-card omega"><div class="card-top"><span>02</span><span>DESKTOP COMPANION</span></div><div class="product-mark">τ<sup>ω</sup></div><h3>Tau Omega</h3><p>Build your music library, inspect Pocket and Game Bub cards, and manage cores, saves and artwork from your desktop.</p><a href="#omega">Keep it in sync <span>↓</span></a></article>
+      <article class="product-card cart"><div class="card-top"><span>03</span><span>IN DEVELOPMENT</span></div><div class="product-mark">τ<sup>+</sup></div><h3>Tau Cart</h3><p>A thoughtful place for the new things your Pocket can become. Discover, choose and keep a collection you actually care about.</p><a href="#start">Follow its arrival <span>↗</span></a></article>
+      <article class="product-card themes"><div class="card-top"><span>04</span><span>GALLERY + EDITOR</span></div><div class="product-mark">τ<sup>✦</sup></div><h3>Tau Themes</h3><p>Make Tau unmistakably yours. Pick a theme, or draw your own and see it on every screen of the player before it reaches your Pocket.</p><a href="./themes.html">See the themes <span>↗</span></a></article>
+    </section>
+
+    <section class="omega-feature" id="gallery" aria-labelledby="gallery-title">
+      <div class="omega-image"><img loading="lazy" width="1280" height="640" src="https://raw.githubusercontent.com/alfatreze/Tau-Gallery/0c738ae3/docs/images/tau-gallery-1.0-banner.png" alt="Tau Gallery on Analogue Pocket"><div class="omega-image-caption"><span>Tau Gallery</span><span>OPENFPGA PHOTO VIEWER</span></div></div>
+      <div class="omega-copy">
+        <p class="eyebrow">TAU GALLERY / ANALOGUE POCKET</p>
+        <h2 id="gallery-title">Your photos.<br><em>Up close.</em></h2>
+        <p class="omega-lede">Browse thumbnail grids, open a photo full-screen, and pan across the original detail. Gallery’s FPGA decoder reads the tiles you need as you zoom, even on photos with hundreds of megapixels.</p>
+        <p>Rotate or mirror images, try crop masks and colour presets, and inspect EXIF details and histograms. Convert your originals on desktop first, then copy the generated library to the SD card.</p>
+        <a class="button button-outline" href="#gallery-release">Get Tau Gallery ↓</a>
+      </div>
+    </section>
+
+    <section class="omega-feature" id="omega" aria-labelledby="omega-title">
+      <div class="omega-image"><img loading="lazy" src="./assets/tau-omega-card-library.png" alt="Tau Omega desktop app showing its card library, known card and player-core overview"><div class="omega-image-caption"><span>τ<sup>ω</sup></span><span>MACOS / WINDOWS / LINUX</span></div></div>
+      <div class="omega-copy">
+        <p class="eyebrow">TAU OMEGA / DESKTOP COMPANION</p>
+        <h2 id="omega-title">The whole card.<br><em>In clear view.</em></h2>
+        <p class="omega-lede">Tau Omega is the calm, local place to prepare a Pocket card. It reads every core, maps every library, and lets you see the exact change before a single file moves.</p>
+        <div class="omega-features">
+          <article><span>01</span><div><h3>Start with what is there.</h3><p>Open a Pocket card or staging folder. See recognised Tau cores, index health, media roots and the things that need attention.</p></div></article>
+          <article><span>02</span><div><h3>Review the plan, then act.</h3><p>Choose music, a destination core and your options. Omega makes the copy plan legible before you confirm it.</p></div></article>
+          <article><span>03</span><div><h3>Leave a clean trail.</h3><p>Copies are verified, the library index is built last, and a local report records what happened—without uploading your music.</p></div></article>
+          <article><span>04</span><div><h3>Your tools, inside each core.</h3><p>Supported music cores open straight to Music, with playlists, Meter Lab, Halcyon EQ and Appearance in their own tabs. Pin favourites, browse games in 3D Coverflow and read version notes before installing or rolling back.</p></div></article>
+        </div>
+        <div class="omega-local"><strong>LOCAL BY DEFAULT</strong><span>Sources stay read-only. No card write happens without a reviewed plan.</span></div>
+      </div>
+    </section>
+
+    <section class="releases" id="releases" aria-labelledby="releases-title">
+      <div class="releases-intro"><p class="eyebrow">DOWNLOADS / CURRENT BUILDS</p><h2 id="releases-title">Ready when<br><em>you are.</em></h2><p>Choose the Pocket build that fits your day, then add Tau Omega when you want the whole card in view.</p><span id="release-status" role="status">Checking GitHub for newer builds…</span></div>
+      <div class="release-list">
+        <article class="release-card alpha-release"><div class="release-heading"><span>τ<sup>α</sup></span><p>FOR ANALOGUE POCKET</p></div><h3>Tau Alpha</h3><p>Choose TAU for everyday listening or TAU Diagnostics for Check profiles, detailed counters and support reports. Both can read the same library.</p><div class="release-version"><span data-alpha-version>v0.8.0</span><span>POCKET CORE</span></div><div class="release-actions"><a class="button button-primary" data-alpha-normal href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.8.0/alfatreze.TAU_0.8.0_2026-12-20.zip">Download TAU <span>↓</span></a><a class="release-link" data-alpha-diagnostic href="https://github.com/alfatreze/Tau-Alpha/releases/download/v0.8.0/alfatreze.TAU_Diagnostics_0.8.0_2026-12-20.zip">Download Diagnostics <span>↓</span></a><a class="release-link" href="https://github.com/alfatreze/Tau-Alpha/releases/latest">Release notes ↗</a></div></article>
+        <article class="release-card omega-release"><div class="release-heading"><span>τ<sup>ω</sup></span><p>FOR DESKTOP</p></div><h3>Tau Omega</h3><p>Installers for macOS, Windows and Linux. You need Omega 0.6.8 or newer to install Alpha 0.8.0 with it.</p><div class="release-version"><span data-omega-version>v0.6.8</span><span>DESKTOP</span></div><div class="release-actions"><a class="button button-outline" data-omega-download href="https://github.com/alfatreze/Tau-Omega/releases/tag/v0.6.8">Choose your installer ↗</a></div></article>
+        <article class="release-card" id="gallery-release"><div class="release-heading"><span>τ<sup>G</sup></span><p>FOR ANALOGUE POCKET</p></div><h3>Tau Gallery</h3><p>Install the Pocket core and use the desktop converter to prepare your photos.</p><div class="release-version"><span data-gallery-version>v1.0.0</span><span>POCKET CORE</span></div><div class="release-actions"><a class="button button-primary" data-gallery-download href="https://github.com/alfatreze/Tau-Gallery/releases/download/v1.0.0/alfatreze.Tau_Gallery_1.0.0_2026-11-22.zip">Download core ↓</a><a class="release-link" data-converter-download href="https://github.com/alfatreze/Tau-Gallery/releases/tag/converter-v0.3.0">Converter 0.3.0 preview ↗</a></div></article>
+      </div>
+    </section>
+
+    <section class="experience" id="experience" aria-labelledby="experience-title">
+      <div>
+        <p class="eyebrow">TAU ALPHA / ANALOGUE POCKET</p>
+        <h2 id="experience-title">Your music.<br><em>On Pocket.</em></h2>
+        <p class="lede">A dedicated openFPGA music player for your SD-card library, with album art, hardware EQ and live visualizers.</p>
+        <a class="button button-outline" href="#alpha-setup">Set up Tau Alpha ↓</a>
+      </div>
+      <div class="experience-list">
+        <article><span>01</span><h3>Browse the collection.</h3><p>Find music by artist, album or track. Bring your M3U playlists, shuffle the library or repeat a track. Cue sheets and chapters open as separate tracks. After sleep, Tau continues exactly where it was.</p></article>
+        <article><span>02</span><h3>Read the cover and the credits.</h3><p>Now Playing shows album art, tags and elapsed time. Long titles scroll, accented names display, and names outside the font’s coverage are transliterated while their originals are kept in the library data.</p></article>
+        <article><span>03</span><h3>Listen at your pace.</h3><p>Play MP3 and gapless FLAC from the card. Hold Left or Right to scrub through a track. MP3 has separate speed and pitch-preserving tempo controls for spoken word. FLAC runs at 1×. ReplayGain can use track or album tags to even out levels.</p></article>
+        <article><span>04</span><h3>Shape the sound and the screen.</h3><p>Halcyon EQ pairs eight loudness-matched presets with six controls and a live response curve. Choose TAU or OCEAN in light or dark mode, with four font styles and 19 accent colours, or <a href="./theme-editor.html">make your own theme ↗</a>.</p></article>
+        <article><span>05</span><h3>Make the meters your own.</h3><p>Seven meters ship with Tau. In Settings → Meters, press A to select or X to preview and tune the highlighted meter. Load trusted SDK packs for a catalog of up to 64 meters, each with its own saved settings. <a href="./meters.html">See and install meters ↗</a></p></article>
+        <article><span>06</span><h3>Find out what went wrong.</h3><p>About shows your version, card, library and meter settings status. Select + Start opens a support report you can capture in a screenshot. Use TAU Diagnostics for detailed Info, Check profiles and tests when troubleshooting.</p></article>
+      </div>
+    </section>
+
+    <section class="experience" id="alpha-setup" aria-labelledby="alpha-setup-title">
+      <div>
+        <p class="eyebrow">GET STARTED / TAU ALPHA</p>
+        <h2 id="alpha-setup-title">From card<br><em>to first play.</em></h2>
+        <a class="button button-outline" href="#releases">Get the core ↓</a>
+      </div>
+      <div class="experience-list">
+        <article><span>01</span><h3>Install TAU.</h3><p>Use Tau Omega, or merge the release’s Cores, Platforms and Assets folders into the root of your Pocket SD card. Keep your Saves folder and your existing music when updating.</p></article>
+        <article><span>02</span><h3>Build the library.</h3><p>Use <a href="#omega">Tau Omega</a> to sync your MP3 and FLAC files and generate the library index. If the music is already on the card, the <a href="https://github.com/alfatreze/tau-alpha-pocket-sync">TAU Library plugin</a> for Pocket Sync 7.1+ or <a href="https://github.com/alfatreze/Tau-Alpha/blob/v0.8.0/docs/guide/MEDIA_AND_TOOLS.md">Alpha’s command-line tools</a> can prepare it.</p></article>
+        <article><span>03</span><h3>Open TAU from Media.</h3><p>On Pocket, press Select for the library and Start for Settings. If the index is missing or unreadable, the player shows a recovery screen with a link to its built-in Help. <a href="./technical.html#pocket-controls">See Pocket controls ↗</a></p></article>
+      </div>
+    </section>
+
+    <section class="built" id="built" aria-labelledby="built-title">
+      <p class="eyebrow">BUILT FOR THE CURIOUS</p>
+      <div class="built-grid"><h2 id="built-title">More feeling.<br><em>Less friction.</em></h2><div><p>Tau is a love letter to dedicated listening, but it is not nostalgia software. Under the hood, a RISC-V CPU and FPGA audio path keep playback stable while Tau’s own drawing and meter systems make the little screen feel alive.</p><a class="button button-outline" href="./technical.html">See what makes it tick <span>↗</span></a></div></div>
+      <div class="stat-grid"><div><strong>MP3 + FLAC</strong><span>music, straight from your card</span></div><div><a class="stat-feature-link" href="./meters.html"><strong>7 BUILT-IN METERS ↗</strong><span>See them move, add more</span></a></div><div><strong>LOCAL FIRST</strong><span>your library stays yours</span></div></div>
+    </section>
+
+    <section class="closing" id="start"><p class="eyebrow">THIS IS YOUR INVITATION</p><h2>Turn the volume<br><em>toward yourself.</em></h2><a class="button button-primary" href="https://github.com/alfatreze/Tau-Alpha/releases">Follow the releases <span>↗</span></a></section>
+  </main>
+  <footer><a class="brand" href="#top">τ<span>tau</span></a><span>DESIGNED FOR LISTENING.</span><span>© 2026 TAU</span></footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
