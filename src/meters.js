@@ -40,6 +40,11 @@ $('#builtin').append(...BUILTIN.map(([name, key, id, text]) => {
   c.shot.addEventListener('click', async () => { main ??= await player(); big(main, await row()); }); return c.el;
 }));
 
+{ // the eighth meter, on the coming version's own player
+  const open = async () => { const s = await player([], 'next/'); let row = 0; for (let i = 0; i < s.state.meters; i++) if (s.meterName(i) === 'LYRICS') row = i; s.meter(row); s.x.scr_play(3, 7000); return s; };
+  const c = card({ name: 'Lyrics', text: 'The words of the song, line by line when the file has times.', tag: 'TAU 0.9', still: async done => { const s = await open(); show(s, 'fullscreen'); s.run(1200); done(s); }, make: open, actions: [h('a', { class: 'text-link', href: './next.html#lyrics' }, 'Try it')] });
+  c.shot.addEventListener('click', async () => big(await open())); $('#coming').append(c.el);
+}
 async function community() {
   const status = $('#community-status');
   try {

@@ -5,12 +5,12 @@ import { planMeters, meterState, meterFile } from '../card/install.js';
 import { files } from '../player/live.js';
 import builtinMeters from '../data/builtin-meters.json' with { type: 'json' };
 
-const practice = new URLSearchParams(location.search).has('practice');
+export const practice = new URLSearchParams(location.search).has('practice');
 /* ?practice: a pretend card inside the browser's own storage, a fresh TAU 0.8.0, for trying the window without a Pocket */
-async function practiceCard() {
+export async function practiceCard() {
   const top = await navigator.storage.getDirectory(), root = await top.getDirectoryHandle('practice-card', { create: true }), c = new Card(root), enc = t => new TextEncoder().encode(JSON.stringify(t));
   if (!await c.read('Cores/alfatreze.TAU/core.json').catch(() => null)) {
-    await c.write('Cores/alfatreze.TAU/core.json', enc({ core: { metadata: { version: '0.8.0' } } })); await c.write('Cores/alfatreze.TAU/data.json', enc({ data: { data_slots: ['tau-assets.bin', 'tau-packs.bin', 'tau-meters.bin'].map(filename => ({ filename })) } }));
+    await c.write('Cores/alfatreze.TAU/core.json', enc({ core: { metadata: { version: '0.8.0', platform_ids: ['tau'], shortname: 'TAU', author: 'alfatreze' } } })); await c.write('Cores/alfatreze.TAU/data.json', enc({ data: { data_slots: ['tau-assets.bin', 'tau-packs.bin', 'tau-meters.bin'].map(filename => ({ filename })) } }));
     await c.write('Assets/tau/alfatreze.TAU/tau-packs.bin', (await files()).packs);
   }
   return Object.assign(await Card.open(root), { name: 'Practice card' });

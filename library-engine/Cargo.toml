@@ -1,0 +1,25 @@
+# The library engine of the website: Tau Omega's own core (published 0.6.9) as a WebAssembly command that works on a folder. tools/build-library.sh builds it.
+[package]
+name = "tau-library-web"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "tau-library-web"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+tau-core = { path = "vendor/tau-omega/crates/tau-core", features = ["serde"] }      # Tau Omega 0.6.9, put there by the build script
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[workspace]
+exclude = ["vendor"]

@@ -28,3 +28,4 @@
 .control-menu :is(.control-group, [role=presentation], .control-options span), .control-menu [class*=group] { font-size: 12px !important; letter-spacing: 0 !important; }
 @media (max-width: 800px) { .hero { min-height: 880px; padding-top: 56px; } .device-stage { inset: 47% -17% 0 10%; } .hero-actions { flex-wrap: nowrap; margin-top: 26px; } }
 @media (max-width: 800px) { .device-stage { left: 0; right: 0; } .hero-actions { flex-direction: row; align-items: center; } }
+.coming { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--electric); background: #9eabff14; border-radius: 0 8px 8px 0; font-size: 16px; line-height: 1.5; max-width: 480px; } .coming a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
