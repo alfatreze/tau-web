@@ -1,13 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { engine } from './library-disk.mjs'; import { fakeCard } from './fake-card.mjs'; import { Job } from '../src/library/job.js'; import { Files, Made, Source, changes } from '../src/library/files.js';
+import { engine } from './library-disk.mjs'; import { fakeCard } from './fake-card.mjs'; import { mp3 } from './mp3.mjs'; import { Job } from '../src/library/job.js'; import { Files, Made, Source, changes } from '../src/library/files.js';
 const eng = await engine(), json = o => JSON.stringify(o), C = 'Assets/tau/common/';
 // fake files keep their bytes in memory, so "at once" is simple
 const card = (extra = {}, hooks = {}) => fakeCard({ 'Cores/alfatreze.TAU/core.json': json({ core: { metadata: { version: '0.8.0', platform_ids: ['tau'], shortname: 'TAU', author: 'alfatreze' } } }), 'Cores/alfatreze.TAU/data.json': json({ data: { data_slots: [] } }), 'Assets/tau/alfatreze.TAU/tau.rom': 'rom', ...extra }, hooks);
-/* a tiny real MP3: an ID3 tag and silent MPEG-1 layer 3 frames */
-export function mp3(title, artist = 'Ada', album = 'Copper', seed = 0) {
-  const f = (id, t) => { const b = Buffer.from('\0' + t, 'latin1'), h = Buffer.alloc(10); h.write(id); h.writeUInt32BE(b.length, 4); return Buffer.concat([h, b]); }, body = Buffer.concat([f('TIT2', title), f('TPE1', artist), f('TALB', album)]), h = Buffer.from([73, 68, 51, 3, 0, 0, 0, 0, body.length >> 7, body.length & 127]);
-  const frame = Buffer.alloc(417); frame.set([0xff, 0xfb, 0x90, 0x64]); frame[416] = seed; return Buffer.concat([h, body, ...Array(40).fill(frame)]);
-}
 const job = c => { const said = [], j = new Job({ card: c.handle, memory: null, engine: eng, sync: b => b.now(), say: m => said.push(m) }); j.said = said; return j; };
 class Bytes { constructor(b, mtime = 1e12) { this.b = new Uint8Array(b); this.size = this.b.length; this.lastModified = mtime; } slice(a, b) { return new Bytes(this.b.subarray(a, b)); } now() { return this.b.slice(); } async arrayBuffer() { return this.b.slice().buffer; } }
 const own = (path, b) => ({ path, file: new Bytes(b) });

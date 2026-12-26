@@ -63,6 +63,7 @@ export class Job {
   async write() {
     const { write, remove } = this.todo, total = write.reduce((n, w) => n + w.node.size, 0); let done = 0; const fresh = [], old = [];
     for (const w of write) { if (w.old ? !await this.same(w.path, w.old) : await this.now(w.path)) throw new CardError('The card changed since it was read. Nothing was written: check it again.'); if (w.from && !await this.same(w.from, w.node)) throw new CardError('The card changed since it was read. Nothing was written: check it again.'); }
+    if (!this.memory && write.some(w => w.old && w.path.startsWith('Saves/'))) throw new CardError('Your favorites and playlists could not be copied to this computer first, so nothing was changed. A private window can cause this.');
     try {
       if (this.memory) for (const { path, node } of changes(this.files, '/data', this.known).write) if (!path.startsWith('refresh/')) await this.store(this.memory, path, node);
       for (const w of write) {

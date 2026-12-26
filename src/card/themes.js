@@ -10,6 +10,7 @@ function records(b) {
   if (!b?.length) return []; const n = b[1]; if (b[0] !== 1 || n > MAX || b.length < 4 + n * RECORD) return null;
   const list = Array.from({ length: n }, (_, i) => b.slice(4 + i * RECORD, 4 + (i + 1) * RECORD)); return list.every(r => r[0] && !r[NAME_MAX] && r[13] >= 1 && r[13] <= ACC_MAX && r[14] <= 70 && r[15] <= 70 && r[16] <= 70) ? list : null;
 }
+export const themesIn = file => { const f = read(file); return f.state === 'ok' ? records(section(f, THEMES)) ?? [] : []; };
 export async function themesOn(card) {
   const tau = await card.tau(); if (!tau) throw new CardError('TAU is not on this card yet.', 'tau'); if (!tau.slots.has('tau-user.bin')) throw new CardError(`TAU ${tau.version} on this card has no themes of your own. That came with TAU 0.9.`, 'tau');
   const file = await card.read(USER); if (!file) throw new CardError('TAU has not saved anything on this card yet. Start TAU on the Pocket once, quit it, and come back: your themes go into the file it makes.');

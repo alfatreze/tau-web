@@ -2,7 +2,7 @@
 import { same, sha256 } from './bytes.js';
 import { unzip } from './tmeter.js';
 import { planMeters } from './install.js';
-import { Card, CardError, CORE, BIN } from './card.js';
+import { Card, CardError, CORE, BIN, PRESETS } from './card.js';
 
 const LIMIT = 32 * 1024 * 1024, HOME = `Cores/${CORE}/`, MUST = [...['core', 'data', 'audio', 'video', 'input', 'interact', 'variants'].map(n => `${HOME}${n}.json`), 'Platforms/tau.json'];
 /* the Pocket's own lists of cores; it makes them again, and without that a new core stays invisible */
@@ -24,9 +24,12 @@ export async function readRelease(bytes, want) {
 export async function planCore(card, release, gone = []) {
   let had = null, broken = false; try { had = await card.tau(); } catch (e) { if (!(e instanceof CardError)) throw e; broken = true; }
   const files = [], steps = [], warnings = [], v = release.version, back = had && older(v, had.version);
-  for (const [path, after] of release.files) { const before = await card.read(path); if (!before || !same(before, after)) files.push({ path, before, after }); }
+  // presets a meter already has on the card are the listener's: changed, renamed and deleted ones stay so. Same rule as Tau Omega (package.rs, kept_for_user)
+  const theirs = new Set(); for (const path of release.files.keys()) if (path.startsWith(PRESETS) && path.endsWith('/index.tpi') && await card.read(path)) theirs.add(path.slice(0, -9));
+  for (const [path, after] of release.files) { if (theirs.has(path.slice(0, path.lastIndexOf('/') + 1))) continue; const before = await card.read(path); if (!before || !same(before, after)) files.push({ path, before, after }); }
   // the core's own description goes last: until then the card still says what it had, so an install that was cut short is offered again
-  files.sort((a, b) => (a.path === HOME + 'core.json') - (b.path === HOME + 'core.json')); const changed = files.length;
+  // and a preset list after its presets, because a folder with a list counts as complete
+  const turn = f => f.path === HOME + 'core.json' ? 2 : f.path.endsWith('/index.tpi') ? 1 : 0; files.sort((a, b) => turn(a) - turn(b)); const changed = files.length;
   // what older versions left behind, unless another core still reads it
   const others = []; try { for await (const [n, d] of (await card.dir('Cores')).entries()) if (d.kind === 'directory' && n !== CORE) { const c = await card.read(`Cores/${n}/core.json`); try { if (json(c).core.metadata.platform_ids.includes('tau')) others.push(n); } catch { /* not a core one can read */ } } } catch (e) { if (e.name !== 'NotFoundError') throw e; }
   let left = 0; if (!others.length) for (const path of gone) { const before = release.files.has(path) ? null : await card.read(path); if (before) { files.push({ path, before, after: null }); left++; } }
@@ -40,6 +43,6 @@ export async function planCore(card, release, gone = []) {
   if (meters?.files.length) steps.push(...meters.steps.filter(s => !/^Keep/.test(s)));
   if (left) steps.push(`Remove ${left} ${left === 1 ? 'file' : 'files'} an older TAU left behind`);
   for (const path of LISTS) { const before = await card.read(path); if (before) files.push({ path, before, after: null }); }
-  steps.push('Have the Pocket read its list of cores again'); if (had || broken) steps.push('Keep your music, library, settings, saved data and added meters');
+  steps.push('Have the Pocket read its list of cores again'); if (had || broken) steps.push('Keep your music, library, settings, saved data, presets and added meters');
   return { steps, warnings, files, had, version: v };
 }

@@ -13,7 +13,7 @@ addEventListener('beforeunload', e => { if (writing) e.preventDefault(); });
 /* one question to the worker; stop() ends it */
 function ask(what, told = () => {}) {
   worker ??= new Worker(new URL('./library/worker.js', import.meta.url), { type: 'module' });
-  return new Promise((ok, no) => { worker.onmessage = ({ data }) => { if (data.progress) told(data.progress); else if (data.failed) no(new CardError(data.failed)); else ok(data.done); }; worker.onerror = () => { stop(); no(new Error('The library engine could not be started. Please reload the page.')); }; worker.postMessage({ engine: new URL('./engine/library.wasm', document.baseURI).href, card: card.root, ...what }); });
+  return new Promise((ok, no) => { worker.onmessage = ({ data }) => { if (data.progress) told(data.progress); else if (data.failed) no(new CardError(data.failed)); else ok(data.done); }; worker.onerror = () => { stop(); no(new Error('The library engine could not be started. Please reload the page.')); }; worker.postMessage({ practice, engine: new URL('./engine/library.wasm', document.baseURI).href, card: card.root, ...what }); });
 }
 const stop = () => { worker?.terminate(); worker = null; };
 const failed = (e, then) => { const m = explain(e); then(m ? h('div', {}, h('p', { class: 'notice bad', role: 'alert' }, m), e.needs === 'tau' ? h('div', { class: 'row' }, button('Install TAU', installCore)) : null) : null); };

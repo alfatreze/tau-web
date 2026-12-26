@@ -36,7 +36,7 @@ tools/build-library.sh [TAU_OMEGA_CHECKOUT]      # the library page: Tau Omega's
 
 Card and file handling is in `src/card/`. Its output is compared byte for byte with Tau Alpha's Python tools (`npm test`). Add `?practice` to the address of any page to try installing on a pretend card in the browser.
 
-TAU itself is installed from `public/core/` (the release zip, copied there by `tools/sync-tau.py` with its SHA-256 in `src/data/firmware.json`), in `src/card/core.js`. A listener's own themes are written into the player's saved data, `Saves/tau/alfatreze.TAU/tau-user.bin`: `src/card/user-file.js` (compared with the player's C code) and `src/card/themes.js`. Every other part of that file is copied unchanged.
+TAU itself is installed from `public/core/` (the release zip, copied there by `tools/sync-tau.py` with its SHA-256 in `src/data/firmware.json`), in `src/card/core.js`. A listener's own themes are written into the player's saved data, `Saves/tau/alfatreze.TAU/tau-user.bin`: `src/card/user-file.js` (compared with the player's C code) and `src/card/themes.js`. Every other part of that file is copied unchanged, and `src/card/copies.js` keeps a copy in the browser before every change. These rules are Tau Omega's; `test/cross.test.mjs` runs its code and this code on the same file.
 
 ## Submissions and hosting
 

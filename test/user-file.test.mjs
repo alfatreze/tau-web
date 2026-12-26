@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { gunzipSync } from 'node:zlib'; import { createHash } from 'node:crypto';
 import { read, commit, section, SIZE, BANK, THEMES } from '../src/card/user-file.js'; import { themesOn, planThemes, MAX } from '../src/card/themes.js'; import { Card, apply, USER } from '../src/card/card.js';
-import { BUILTIN, encode, decode } from '../src/theme/theme.js'; import { fakeCard } from './fake-card.mjs';
+import { BUILTIN, encode, decode } from '../src/theme/theme.js'; import { fakeCard, fakeMemory } from './fake-card.mjs'; fakeMemory();
 const fix = n => fs.readFileSync(new URL('./fixtures/' + n, import.meta.url)), g = JSON.parse(fix('tau-user.json')), used = new Uint8Array(gunzipSync(fix('tau-user.bin.gz'))), sha = b => createHash('sha256').update(b).digest('hex');
 const slots = fs.readFileSync(new URL('../src/data/data-slots.json', import.meta.url)), tau = (v = '0.9.0', d = slots) => ({ 'Cores/alfatreze.TAU/core.json': JSON.stringify({ core: { metadata: { version: v } } }), 'Cores/alfatreze.TAU/data.json': d, 'Assets/x/y': '' });
 const open = async files => { const f = fakeCard(files); return [f, await Card.open(f.handle)]; }, theme = (name, i = 1) => encode({ ...BUILTIN[i], name });

@@ -21,3 +21,5 @@ export function fakeCard(files, hooks = {}) {
   const all = (m = tree, p = '') => [...m].flatMap(([n, v]) => v instanceof Map ? all(v, p + n + '/') : [[p + n, v]]);
   return { handle: dir(tree, '', 'POCKET'), hooks, log, snapshot: () => Object.fromEntries(all().map(([p, b]) => [p, Buffer.from(b).toString('base64')])), get: p => all().find(([n]) => n === p)?.[1], put };
 }
+/* the browser's own storage, which the copies of the saved data go to */
+export function fakeMemory() { const m = fakeCard({}); Object.defineProperty(globalThis.navigator, 'storage', { value: { getDirectory: async () => m.handle }, configurable: true }); return m; }

@@ -34,3 +34,8 @@ test('zips that are not a TAU release are refused', async () => {
   assert.equal((await readRelease(pack({ ...full, 'README.md': 'x', '__MACOSX/x': 'x' }))).files.size, 86);
 });
 test('versions are compared as numbers', () => { assert.ok(older('0.8.0', '0.9.0')); assert.ok(older('0.9.0', '0.10.0')); assert.ok(!older('0.9.0', '0.9.0')); });
+test('presets the card already has for a meter are the listener’s; a meter without a list gets all of them, the list last', async () => {
+  const P = 'Assets/tau/common/tau-presets/', ids = [...new Set([...rel.files.keys()].filter(p => p.startsWith(P)).map(p => p.split('/')[4]))], [a, b] = ids, start = { ...full, [`${P}${a}/p0.tpr`]: 'edited', [`${P}${a}/index.tpi`]: 'my list' }; delete start[`${P}${a}/p1.tpr`]; for (const p of Object.keys(start)) if (p.startsWith(P + b)) delete start[p]; start[`${P}${b}/p0.tpr`] = 'half';
+  const [f, c] = await open(start), plan = await planCore(c, rel); assert.ok(!plan.files.some(x => x.path.startsWith(P + a))); await apply(c, plan); assert.equal(Buffer.from(f.get(`${P}${a}/p0.tpr`)).toString(), 'edited'); assert.equal(f.get(`${P}${a}/p1.tpr`), undefined, 'a deleted one does not come back');
+  for (const [p, x] of rel.files) if (p.startsWith(P + b)) assert.deepEqual(f.get(p), x, p); const log = f.log.filter(p => p.startsWith(P + b)); assert.ok(log.at(-1).endsWith('index.tpi')); assert.equal((await planCore(c, rel)).files.length, 0);
+});

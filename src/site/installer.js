@@ -3,7 +3,8 @@ import { h, save } from './dom.js';
 import { supported, choose, reopen, apply, explain, Card, CardError, COMMON, USER } from '../card/card.js';
 import { planMeters, meterState, meterFile } from '../card/install.js';
 import { readRelease, planCore } from '../card/core.js';
-import { themesOn, planThemes, MAX } from '../card/themes.js';
+import { themesOn, themesIn, planThemes, MAX } from '../card/themes.js';
+import { copies } from '../card/copies.js';
 import { encode, decode, clean } from '../theme/theme.js';
 import { files } from '../player/live.js';
 import firmware from '../data/firmware.json' with { type: 'json' };
@@ -21,7 +22,7 @@ export async function practiceCard(empty = false) {
     await c.write('Assets/tau/alfatreze.TAU/tau-packs.bin', (await files()).packs);
   }
   if (!await c.read(USER).catch(() => null)) await c.write(USER, new Uint8Array(131072));
-  return Object.assign(await Card.open(root), { name: 'Practice card' });
+  return Object.assign(await Card.open(root), { name: 'Practice card', copies: await top.getDirectoryHandle('practice-library', { create: true }) });
 }
 const button = (text, onclick, cls = 'button button-primary') => h('button', { type: 'button', class: cls, onclick }, text), ALSO = 'button button-outline';
 const note = (text, cls = '') => h('p', { class: `notice ${cls}`, role: cls === 'bad' ? 'alert' : null }, text);
@@ -101,14 +102,16 @@ export function installTheme(theme) {
 }
 /* The listener's own themes on the card. edit(theme): opens one in the editor */
 export function manageThemes(edit) {
-  let want = null, names, st;
+  let want = null, names, st, old = [];
+  const when = d => d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }), named = list => list.map(r => decode(r).name).join(', ');
+  const earlier = w => old.length ? h('details', {}, h('summary', {}, `Earlier copies in this browser (${old.length})`), h('p', { class: 'small' }, 'Made before each change. Putting themes back leaves your favorites, playlists and play counts as they are now.'), h('ul', { class: 'mine' }, old.map(c => { const list = themesIn(c.data); return h('li', {}, h('strong', {}, when(c.time)), h('span', { class: 'small' }, list.length ? named(list) : 'No themes'), h('span', { class: 'row' }, list.length ? button('Put themes back', () => { const p = planThemes(st, list, [`Put back the themes of ${when(c.time)}: ${named(list)}`]); if (p.files.length) p.warnings.push('Choose your theme again on the Pocket: TAU remembers the place in the list.'); w.plan(p, { done: WHERE, back: () => draw(w) }); }, 'tool') : null, button('Save file', () => save('tau-user.bin', c.data), 'tool'))); }))) : null;
   const draw = w => {
     const off = st.list.filter(r => !want.includes(r)), same = want.length === st.list.length && want.every((r, i) => r === st.list[i]);
     const rows = st.list.map(r => { const t = decode(r), out = !want.includes(r); return h('li', { class: out ? 'is-off' : '' }, dots(t), h('strong', {}, t.name), h('span', { class: 'row' }, out ? null : button('Edit', () => { w.close(); edit(t); }, 'tool'), button(out ? 'Put back' : 'Take off', () => { want = st.list.filter(x => x === r ? out : want.includes(x)); draw(w); }, 'tool'))); });
-    const copy = h('p', { class: 'small' }, 'The same file holds your favorites, playlists and play counts. ', button('Save a copy of it', () => save('tau-user.bin', st.file), 'text-link'));
-    if (same) return w.show(w.head(st.tau), rows.length ? [h('p', {}, `${rows.length} of ${MAX}. The Pocket shows the same ones under My Themes.`), h('ul', { class: 'mine' }, rows)] : h('p', {}, 'No themes of your own on this card yet. Make one in the editor, or pick one from the gallery.'), h('div', { class: 'row' }, button('Close', w.close), w.other()), copy);
+    const copy = h('p', { class: 'small' }, 'The same file holds your favorites, playlists and play counts, so this browser keeps a copy before every change. ', button('Save a copy of it', () => save('tau-user.bin', st.file), 'text-link'));
+    if (same) return w.show(w.head(st.tau), rows.length ? [h('p', {}, `${rows.length} of ${MAX}. The Pocket shows the same ones under My Themes.`), h('ul', { class: 'mine' }, rows)] : h('p', {}, 'No themes of your own on this card yet. Make one in the editor, or pick one from the gallery.'), h('div', { class: 'row' }, button('Close', w.close), w.other()), copy, earlier(w));
     const plan = planThemes(st, want, off.map(r => `Take off ${names[st.list.indexOf(r)]}`)); if (want.some(r => st.list.indexOf(r) > st.list.indexOf(off[0]))) plan.warnings.push(`TAU remembers the place of your theme in the list. If you use one below ${names[st.list.indexOf(off[0])]}, choose it again on the Pocket.`);
     w.plan(plan, { extra: h('ul', { class: 'mine' }, rows), done: ['Start TAU on the Pocket.'], more: copy });
   };
-  cardWindow({ title: 'Your themes on the card', async look(w) { st = await themesOn(w.card); want = st.list.slice(); names = st.names; draw(w); } });
+  cardWindow({ title: 'Your themes on the card', async look(w) { st = await themesOn(w.card); want = st.list.slice(); names = st.names; old = await copies(card.copies).catch(() => []); draw(w); } });
 }

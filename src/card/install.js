@@ -40,7 +40,8 @@ export async function planMeters(card, add, remove = []) {
       const old = list[i]; if (same(old.pack, e.pack) && ver(old.version) === ver(e.version) && old.name === e.name) { steps.push(`${e.name} ${ver(e.version)} is already on the card`); }
       else { steps.push(`Replace ${old.name} ${ver(old.version)} with ${e.name} ${ver(e.version)}`); list[i] = { ...e, flags: e.flags | old.flags & FLAG.fallback }; }
     } else { list.push(e); steps.push(`Add ${e.name} ${ver(e.version)} at the end of the meter list`); }
-    const dir = PRESETS + e.id.slice(0, 8) + '/', pre = [...p.files].filter(([n]) => n.startsWith('presets/'));
+    const dir = PRESETS + e.id.slice(0, 8) + '/', pre = [...p.files].filter(([n]) => n.startsWith('presets/')).sort(([a], [b]) => a.endsWith('index.tpi') - b.endsWith('index.tpi'));       // the list last: a folder with a list counts as complete
+   
     if (pre.length) { if (await card.read(dir + 'index.tpi')) steps.push(`Keep the presets of ${e.name} that are already on the card`); else { for (const [n, b] of pre) { const path = dir + n.slice(8), before = await card.read(path); if (!before || !same(before, b)) files.push({ path, before, after: b }); } steps.push(`Add ${pre.filter(([n]) => n.endsWith('.tpr')).length} presets for ${e.name}`); } }
     if (list.some(x => x.id !== e.id && x.id.slice(4, 8) === e.id.slice(4, 8))) warnings.push(`${e.name} runs, but the player cannot save its settings next to another meter with a similar id.`);
   }

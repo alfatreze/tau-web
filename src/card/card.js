@@ -1,5 +1,6 @@
 // The Pocket's SD card in the browser. Based on Pocket World's card code (same author): choose, recognise and remember a card, then read and write only TAU's own files.
 import { same, sha256 } from './bytes.js';
+import { keepCopy, worthKeeping } from './copies.js';
 
 export const CORE = 'alfatreze.TAU', COMMON = 'Assets/tau/common/', BIN = COMMON + 'tau-meters.bin', PACKS = `Assets/tau/${CORE}/tau-packs.bin`, PRESETS = COMMON + 'tau-presets/', USER = `Saves/tau/${CORE}/tau-user.bin`;
 export const supported = () => typeof window !== 'undefined' && 'showDirectoryPicker' in window;
@@ -32,7 +33,7 @@ export function explain(e) {
   return m;
 }
 export class Card {
-  constructor(root) { this.root = root; this.name = root.name || 'SD card'; }
+  constructor(root) { this.root = root; this.name = root.name || 'SD card'; }       // copies: another folder for the copies of saved data, for practice cards
   static async open(root) {
     const c = new Card(root), dirs = new Set(); for await (const [n, h] of root.entries()) if (h.kind === 'directory') dirs.add(n);
     if (!dirs.has('Cores') || !dirs.has('Assets')) throw new CardError('This does not look like a Pocket card: choose the card itself, the folder that contains "Cores" and "Assets".');
@@ -63,9 +64,10 @@ export class Card {
   }
 }
 /* A plan: { steps: [text], files: [{ path, before: bytes|null, after: bytes|null }] }. Nothing has been written yet.
-   apply: checks that the card still is what the plan was made from, keeps the previous file as .prev, writes, reads back and compares; when anything fails every file goes back to what it was. */
-export async function apply(card, plan, progress = () => {}) {
+   apply: checks that the card still is what the plan was made from, copies the saved data to this computer when it is about to change (no copy, no change), keeps the previous file as .prev, writes, reads back and compares; when anything fails every file goes back to what it was. */
+export async function apply(card, plan, progress = () => {}, keep = b => keepCopy(b, card.copies)) {
   for (const f of plan.files) { const now = await card.read(f.path); if (!(now ? f.before && same(now, f.before) : !f.before)) throw new CardError('The card changed since it was read. Nothing was written: look at the changes again.'); }
+  for (const f of plan.files) if (f.path === USER && f.before && worthKeeping(f.before)) try { await keep(f.before); } catch { throw new CardError('Your favorites, playlists and themes could not be copied to this computer first, so nothing was changed. A private window or a full disk can cause this.'); }
   const done = [];
   try {
     for (const [i, f] of plan.files.entries()) {
