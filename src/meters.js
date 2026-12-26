@@ -11,14 +11,15 @@ import builtinIds from './data/builtin-meters.json' with { type: 'json' };
 const revision = '88234d56c9ad95a0a377deaa3e5ba01cb53c1199', repo = 'https://github.com/alfatreze/tau-alpha-meters';
 const BUILTIN = [
   ['Winamp Bars', 'winamp_bars', '7dddfe63121e904843088c075cc28ce9', 'Spectrum columns with peak caps.'], ['Winamp Scope', 'winamp_scope', '143acb80cbcd1b08b84c2661eeab3414', 'A waveform trace with a fading trail.'], ['VU Master', 'vu_master', '0d8c03d3a2770c1aac2dc6abbc222afd', 'Stereo levels and peak response.'],
-  ['Chladni', 'chladni', '7471cc214987407c0b03917f27923179', 'Interference patterns that move with the audio.'], ['Layered Wave', 'layered_wave', '5812803445b81ffae735527099ef6793', 'Stacked waves with a scrolling view.'], ['Waterfall Grid', 'waterfall_grid', '17e607764b83b9372452eda124ae763f', 'A scrolling grid of spectrum history.'], ['Sound Map', 'sound_map', '0c82d9f07f73f25d90ca54c8d39173ce', 'Stereo balance, loudness and brightness on one map.']];
+  ['Chladni', 'chladni', '7471cc214987407c0b03917f27923179', 'Interference patterns that move with the audio.'], ['Layered Wave', 'layered_wave', '5812803445b81ffae735527099ef6793', 'Stacked waves with a scrolling view.'], ['Waterfall Grid', 'waterfall_grid', '17e607764b83b9372452eda124ae763f', 'A scrolling grid of spectrum history.'], ['Sound Map', 'sound_map', '0c82d9f07f73f25d90ca54c8d39173ce', 'Stereo balance, loudness and brightness on one map.'],
+  ['Lyrics', null, '3c016eb518cef37b662679b4bad9dc05', 'The words of the song, line by line when the file has times. New in 0.9.']];
 
 const live = new Live($('#screen')), now = $('#now'), motion = $('#motion'); let main;
 pad(live, $('#pad')); closeUp($('#close'), $('.pocket')); const label = () => { motion.textContent = live.wanted ? 'Pause' : 'Play'; }; label();
 motion.addEventListener('click', () => { live.play(!live.wanted); label(); }); calm.addEventListener('change', () => { live.play(!calm.matches); label(); });
 live.onframe = () => { const n = live.s.meterName(live.s.state.meter); if (n && n !== now.textContent) now.textContent = n; };
 const failed = s => s.state.fault ? 'This meter stopped with an error in the preview, so the player switched back to Winamp Bars.' : '';
-function big(s, row) { s.view(VIEW.nowplaying); if (row != null) s.meter(row); s.run(300); live.set(s); now.textContent = s.meterName(s.state.meter); $('.player').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); }
+function big(s, row) { s.view(VIEW.nowplaying); if (row != null) s.meter(row); sing(s); s.run(300); live.set(s); now.textContent = s.meterName(s.state.meter); $('.player').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); }
 
 /* one card: a still picture, which moves while someone points at it */
 function card({ name, text, tag, still, make, actions }) {
@@ -32,19 +33,15 @@ function card({ name, text, tag, still, make, actions }) {
 }
 let stage; const shared = () => stage ??= player();
 const viewOf = s => s.meterName(s.state.meter) === 'VU MASTER' ? 'nowplaying' : 'fullscreen';      // two thin bars: nothing to see in full screen
-const fullStill = (s, row, done) => { s.meter(row); show(s, viewOf(s)); s.run(4200); done(s); };          // no waiting inside: the built-in cards share one player
+const sing = s => { if (s.meterName(s.state.meter) === 'LYRICS') s.x.scr_play(3, 6000); };      // a song with words, some way in
+const fullStill = (s, row, done) => { s.meter(row); sing(s); show(s, viewOf(s)); s.run(4200); done(s); };          // no waiting inside: the built-in cards share one player
 $('#builtin').append(...BUILTIN.map(([name, key, id, text]) => {
   const row = async () => entriesOf((await files()).packs).findIndex(e => e.id === id);
-  const c = card({ name, text, still: async done => fullStill(await shared(), await row(), done), make: async () => { const s = await player(); s.meter(await row()); return s; },
-    actions: [h('a', { class: 'text-link', href: `https://raw.githubusercontent.com/alfatreze/tau-alpha-meters/${revision}/dist/${id}.tmeter` }, 'Download'), h('a', { class: 'text-link', href: `${repo}/tree/${revision}/${key}` }, 'Source ↗')] });
+  const c = card({ name, text, still: async done => fullStill(await shared(), await row(), done), make: async () => { const s = await player(); s.meter(await row()); sing(s); return s; },
+    actions: !key ? [h('a', { class: 'text-link', href: './new.html#lyrics' }, 'How it works')] : [h('a', { class: 'text-link', href: `https://raw.githubusercontent.com/alfatreze/tau-alpha-meters/${revision}/dist/${id}.tmeter` }, 'Download'), h('a', { class: 'text-link', href: `${repo}/tree/${revision}/${key}` }, 'Source ↗')] });
   c.shot.addEventListener('click', async () => { main ??= await player(); big(main, await row()); }); return c.el;
 }));
 
-{ // the eighth meter, on the coming version's own player
-  const open = async () => { const s = await player([], 'next/'); let row = 0; for (let i = 0; i < s.state.meters; i++) if (s.meterName(i) === 'LYRICS') row = i; s.meter(row); s.x.scr_play(3, 7000); return s; };
-  const c = card({ name: 'Lyrics', text: 'The words of the song, line by line when the file has times.', tag: 'TAU 0.9', still: async done => { const s = await open(); show(s, 'fullscreen'); s.run(1200); done(s); }, make: open, actions: [h('a', { class: 'text-link', href: './next.html#lyrics' }, 'Try it')] });
-  c.shot.addEventListener('click', async () => big(await open())); $('#coming').append(c.el);
-}
 async function community() {
   const status = $('#community-status');
   try {

@@ -8,6 +8,6 @@ export function fromSound(freq, time, hz = 44100) {
   for (let i = 0; i < 256; i++) { const at = Math.floor(i * (time.length - 1) / 255), a = (time[at] - 128) * 255, b = (time[Math.min(time.length - 1, at + 1)] - 128) * 255, lo = Math.min(a, b), hi = Math.max(a, b); wave[i] = ((lo & 0xFFFF) << 16 | hi & 0xFFFF) >>> 0; peak = Math.max(peak, Math.abs(a), Math.abs(b)); }
   peak = Math.min(32767, peak); return { level, wave, l: peak, r: peak, corr: .8 };
 }
-const NEAR = { indigo: 'CLASSIC_INDIGO', red: 'CLASSIC_RED', green: 'CLASSIC_GREEN', blue: 'CLASSIC_BLUE', yellow: 'CLASSIC_YELLOW', pink: 'CLASSIC_PINK', orange: 'CLASSIC_ORANGE', silver: 'CLASSIC_SILVER', gbc_kiwi: 'TRANS_GREEN', gbc_dandelion: 'CLASSIC_YELLOW', gbc_teal: 'CLASSIC_GREEN', gbc_grape: 'TRANS_PURPLE', gbc_berry: 'CLASSIC_RED', gbc_gold: 'CLASSIC_YELLOW', black: 'WHITE' };
-/* The player's accent that goes with a Pocket's colour. */
-export const FINISH_ACCENT = finish => NEAR[finish] ?? (finish.startsWith('alumin') ? 'ALUMINUM' : finish.toUpperCase());
+const THEME = { black: 'TAU', white: 'GREY', silver: 'SILVER', trans_purple: 'GRAPE', trans_orange: 'ORANGE', trans_clear: 'CLEAR', trans_smoke: 'GREY', trans_red: 'RED', trans_blue: 'BLUE', trans_green: 'GREEN', aluminium_natural: 'SILVER', aluminium_noir: 'GREY', aluminium_black: 'TAU', aluminium_indigo: 'INDIGO', gbc_dandelion: 'YELLOW' };
+/* The player's theme that goes with a Pocket's colour. */
+export const FINISH_THEME = finish => THEME[finish] ?? finish.replace('gbc_', '').toUpperCase();

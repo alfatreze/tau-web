@@ -1,6 +1,6 @@
 import { h, $, save, problemsList } from './site/dom.js';
 import { player, paint, Live, pad, calm, closeUp } from './player/live.js';
-import { NEXT, show } from './player/views.js';
+import { SCREENS, show } from './player/views.js';
 import { BUILTIN, POLS, ACC_MAX, NAME_MAX, problems, unreadable, clean, nameOf, snap, toHex, text, fileName, toCode, fromCode } from './theme/theme.js';
 import { own, wear, copyOf, suggest } from './theme/player.js';
 import { submitForm } from './site/submit.js';
@@ -38,8 +38,8 @@ function change(f) { undo.push(copy(t)); if (undo.length > 200) undo.shift(); re
 const back = (from, to) => { if (!from.length) return; to.push(copy(t)); t = from.pop(); refresh(); };
 function side(i) { pol = i; for (const b of document.querySelectorAll('[data-pol]')) b.setAttribute('aria-pressed', String(+b.dataset.pol === i)); if (t) refresh(); }
 function find(key) { for (const [n, r] of Object.entries(rows)) r.el.classList.toggle('is-found', n === key); if (key) rows[key].el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
-const pics = NEXT.map(x => ({ ...x, canvas: h('canvas', { width: 400, height: 360, 'aria-hidden': 'true' }) }));
-async function thumbs() { if (!strip) return; const run = thumbs.run = {}; for (const x of pics) { if (thumbs.run !== run) return; dress(strip, t); show(strip, x.id, NEXT); strip.run(SETTLE); paint(x.canvas, strip); await new Promise(r => setTimeout(r)); } }
+const pics = SCREENS.map(x => ({ ...x, canvas: h('canvas', { width: 400, height: 360, 'aria-hidden': 'true' }) }));
+async function thumbs() { if (!strip) return; const run = thumbs.run = {}; for (const x of pics) { if (thumbs.run !== run) return; dress(strip, t); show(strip, x.id); strip.run(SETTLE); paint(x.canvas, strip); await new Promise(r => setTimeout(r)); } }
 
 function row(k, n, name, where) {
   const at = () => n === 'accent' ? accent : n, title = h('strong', {}, name), set = v => { put(k, at(), toHex(snap(v))); refresh(); };
@@ -54,7 +54,7 @@ $('#acc-add').addEventListener('click', () => { both(a => a.splice(accent + 1, 0
 $('#acc-remove').addEventListener('click', () => both(a => a.splice(accent, 1)));
 for (const [name, d] of [['left', -1], ['right', 1]]) $(`#acc-${name}`).addEventListener('click', () => { const to = accent + d; both(a => a.splice(to, 0, a.splice(accent, 1)[0])); accent = to; refresh(); });
 $('#covers').addEventListener('change', e => { const v = e.target.value; change(x => { x.flags = x.flags.filter(f => !f.startsWith('art')); if (v) x.flags.push('art'); if (v === 'art4') x.flags.push('art4'); }); });
-$('#strip').append(...pics.map(x => h('li', {}, h('button', { type: 'button', onclick: () => { if (!s) return; show(s, x.id, NEXT); s.run(SETTLE); live.draw(); live.wake(); $('.stage').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); } }, x.canvas, h('span', {}, x.name)))));
+$('#strip').append(...pics.map(x => h('li', {}, h('button', { type: 'button', onclick: () => { if (!s) return; show(s, x.id); s.run(SETTLE); live.draw(); live.wake(); $('.stage').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); } }, x.canvas, h('span', {}, x.name)))));
 for (const b of document.querySelectorAll('[data-pol]')) b.addEventListener('click', () => side(+b.dataset.pol));
 $('#start').append(h('option', { value: '' }, 'Choose…'), ...BUILTIN.map((x, i) => h('option', { value: String(i) }, x.name))); $('#start').addEventListener('change', e => { const i = e.target.value; e.target.value = ''; if (i !== '') { accent = 0; change(() => { t = { ...copyOf(s, +i), name: t.name }; }); } });
 $('#name').maxLength = NAME_MAX; $('#name').addEventListener('change', e => { const v = nameOf(e.target.value) || 'MY THEME'; e.target.value = v; if (v !== t.name) change(x => { x.name = v; }); });
@@ -78,4 +78,4 @@ $('#open').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f || !t) return; try { if (f.size > 8192) throw 0; const x = JSON.parse(await f.text()), why = problems(x); if (why.length) finish.replaceChildren(problemsList('This theme cannot be opened.', why)); else { accent = 0; change(() => { t = clean(x); }); finish.replaceChildren(h('p', { class: 'notice good' }, `${x.name} is open.`)); } } catch { finish.replaceChildren(problemsList('This is not a theme file.')); } e.target.value = '';
 });
 submitForm($('#submit-form'), async () => { const why = t ? problems(t) : ['The editor is still loading']; if (!why.length) why.push(...unreadable(t)); if (why.length) throw Object.assign(new Error('A few things to fix first.'), { reasons: why }); return { kind: 'theme', file: new Blob([text(t)]) }; });
-player([], 'next/').then(async p => { s = p; show(s, 'nowplaying', NEXT); s.run(1200); let hello; [t, hello] = mine(); if (hello) picked.textContent = hello; refresh(); live.set(s); $('#screen-status').textContent = ''; strip = await player([], 'next/'); strip.run(1200); thumbs(); }).catch(() => { $('#screen-status').textContent = 'The preview could not be loaded. Please reload the page.'; });
+player().then(async p => { s = p; show(s, 'nowplaying'); s.run(1200); let hello; [t, hello] = mine(); if (hello) picked.textContent = hello; refresh(); live.set(s); $('#screen-status').textContent = ''; strip = await player(); strip.run(1200); thumbs(); }).catch(() => { $('#screen-status').textContent = 'The preview could not be loaded. Please reload the page.'; });

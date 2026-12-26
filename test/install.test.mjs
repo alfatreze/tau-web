@@ -39,3 +39,10 @@ test('unplugged: says so, and never treats the card as empty', async () => {
 });
 test('the card changed after the plan: nothing is written', async () => { const [f, c] = await open(base()), plan = await planMeters(c, [liss]); f.put(BIN, new Uint8Array([1])); await assert.rejects(apply(c, plan), /changed since/); assert.equal(f.log.length, 0); });
 test('the download without a card is the same list', () => assert.deepEqual(names(meterFile(packs, [liss])), [...builtin, 'LISSAJOUS']));
+const old = rd('./fixtures/tau-packs-0.8.bin');
+test('a list made for 0.8, on a card that now has 0.9: built-in meters come up to date, Lyrics joins, order and hidden stay', async () => {
+  const list = entriesOf(old); [list[2], list[4]] = [list[4], list[2]]; list[3] = { ...list[3], flags: list[3].flags & ~1 }; const own = compose([...list, liss.entry]), [f, c] = await open(base({ [BIN]: own }, undefined, '0.9.0')), plan = await planMeters(c, []);
+  assert.match(plan.steps.join('|'), /Add LYRICS.*Update 7 built-in meters/); await apply(c, plan); const r = parse(f.get(BIN)); assert.deepEqual(r.map(x => x.name), [...parse(own).map(x => x.name), 'LYRICS']); assert.equal(r[3].flags & 1, 0); assert.ok(r.filter(x => builtin.includes(x.name)).every(x => x.abi === 0x0104));
+  assert.equal((await planMeters(c, [])).files.length, 0, 'once'); const without = compose(entriesOf(f.get(BIN)).filter(e => e.name !== 'LYRICS')), [, d] = await open(base({ [BIN]: without }, undefined, '0.9.0')); assert.equal((await planMeters(d, [])).files.length, 0, 'a meter taken off a 0.9 list stays off');
+});
+test('the meter interface goes with the TAU on the card', async () => { const m = { ...liss, abi: 0x0104 }, [, a] = await open(base()), [, b] = await open(base({}, undefined, '0.9.0')); await assert.rejects(planMeters(a, [m]), /newer TAU/); assert.ok((await planMeters(b, [m])).files.length); });

@@ -111,6 +111,7 @@ fn update(root: &Path, data: &Path, even: bool, sources: &[PathBuf]) -> Result<V
                 }
             }
         };
+        skipped.extend(no_cover(&plan.art_sidecars));
         (added, same, converted) = (r.copied + linked + again, r.unchanged - linked - again, converted + r.converted);
         warnings.extend(r.warnings);
     }
@@ -124,7 +125,9 @@ fn update(root: &Path, data: &Path, even: bool, sources: &[PathBuf]) -> Result<V
     let done = refresh::execute_refresh(root, &plan, &plan.id, &backups)?;
     say(json!({ "step": "covers" }));
     let covers = sync::plan_cover_files(root)?;
-    let covers = if covers.items.is_empty() { 0 } else { sync::execute_cover_files(root, &covers, &covers.id)? };
+    let made = if covers.items.is_empty() { 0 } else { sync::execute_cover_files(root, &covers, &covers.id)? };
+    skipped.extend(no_cover(&covers.items));
+    let covers = made - covers.items.iter().filter(|i| !i.destination.is_file()).count();
     let settled = card::settle(root);
     if lyrics::wanted(root) && lyrics::needs_write(root) {
         lyrics::write_for_library(root);
@@ -136,6 +139,11 @@ fn update(root: &Path, data: &Path, even: bool, sources: &[PathBuf]) -> Result<V
         "renamed": done.renamed, "renames": plan.renames, "playlists_rewritten": done.playlists_rewritten, "stubs": done.stubs_removed, "covers": covers,
         "findings": plan.findings, "warnings": warnings, "notes": notes, "favorites_moved": settled.moved(), "library": library(root),
     }))
+}
+
+/// Covers that could not be made: the picture is damaged, or not what its name says.
+fn no_cover(items: &[sync::ArtSidecarItem]) -> impl Iterator<Item = Value> + '_ {
+    items.iter().filter(|i| !i.destination.is_file()).map(|i| json!({ "file": i.cover_source, "why": if i.from_embedded { "the picture inside this song cannot be read, so the album has no cover" } else { "this picture cannot be read, so the album has no cover" } }))
 }
 
 fn main() {

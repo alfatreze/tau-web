@@ -3,7 +3,7 @@ import { loadHeroPocket } from './pocket-assembly.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { player, paint } from './player/live.js';
 import { KEY, VIEW } from './player/screens.mjs';
-import { fromSound, FINISH_ACCENT } from './player/sound.js';
+import { fromSound, FINISH_THEME } from './player/sound.js';
 import firmware from './data/firmware.json' with { type: 'json' };
 
 const status = document.querySelector('#device-status');
@@ -213,10 +213,10 @@ function drawPlayerScreen(time, delta = 0) {
   if (time - placed > 250) { placed = time; place(); }
   tau.step(Math.max(1, Math.round(delta * 1000)), 0); paint(playerScreen, tau); playerTexture.needsUpdate = true;
 }
-const showAccent = colour => tau?.theme(0, 0, Math.max(0, firmware.palette.findIndex(p => p.name === FINISH_ACCENT(colour))));
-player().then(s => {
+const showTheme = colour => tau?.theme(Math.max(0, firmware.themes.indexOf(FINISH_THEME(colour))), 0, 0);
+player([], false).then(s => {
   tau = s; const idle = s.source; s.source = n => started && !audio.paused && frequencyData ? fromSound(frequencyData, audioData) : idle(n);
-  s.run(400); setMeter(document.querySelector('#meter-select').value, true); showAccent(document.querySelector('#pocket-colour').value); tagTrack(); s.run(700); drawPlayerScreen(performance.now());
+  s.run(400); setMeter(document.querySelector('#meter-select').value, true); showTheme(document.querySelector('#pocket-colour').value); tagTrack(); s.run(700); drawPlayerScreen(performance.now());
 }).catch(error => console.error('The player screen failed to load', error));
 
 
@@ -330,7 +330,7 @@ const applyPocketColour = (colour, quiet = false) => {
   const tint = new THREE.Color(pocketSyncColours[colour]);
   scopeTint = { r: Math.round(tint.r * 255), g: Math.round(tint.g * 255), b: Math.round(tint.b * 255) };
   document.querySelector('#pocket-colour').value = colour;
-  applyRenderMode(true); applyLightingMode(true); showAccent(colour);
+  applyRenderMode(true); applyLightingMode(true); showTheme(colour);
   if (!quiet) status.textContent = document.querySelector('#pocket-colour').selectedOptions[0].textContent;
 };
 document.querySelector('#pocket-colour').addEventListener('change', (event) => applyPocketColour(event.target.value));

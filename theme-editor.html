@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071011">
-    <title>Theme editor for Tau</title><meta name="description" content="Make a theme for the coming TAU 0.9 and see it on the player’s real screens while you choose the colours.">
+    <title>Theme editor for Tau</title><meta name="description" content="Make a theme for TAU 0.9 and see it on the player’s real screens while you choose the colours.">
     <link rel="canonical" href="https://alpha.tau-six2eight.com/theme-editor">
-    <meta property="og:type" content="website"><meta property="og:site_name" content="Tau"><meta property="og:title" content="Theme editor for Tau"><meta property="og:description" content="Make a theme for the coming TAU 0.9 and see it on the player’s real screens while you choose the colours.">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="Tau"><meta property="og:title" content="Theme editor for Tau"><meta property="og:description" content="Make a theme for TAU 0.9 and see it on the player’s real screens while you choose the colours.">
     <meta property="og:url" content="https://alpha.tau-six2eight.com/theme-editor"><meta property="og:image" content="https://alpha.tau-six2eight.com/social-card.png"><meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <link rel="stylesheet" href="./src/pages.css">
@@ -13,7 +13,7 @@
     <!-- header:themes -->
     <!-- tabs:editor -->
     <main class="page" id="main" tabindex="-1">
-      <section class="editor-top" aria-labelledby="t"><div><h1 id="t">Theme editor</h1><p class="small">For TAU 0.9, which is not released yet. The player will have the same editor built in.</p></div>
+      <section class="editor-top" aria-labelledby="t"><div><h1 id="t">Theme editor</h1><p class="small">For TAU 0.9, which has the same editor built in: Settings, Appearance, My Themes.</p></div>
         <div class="row"><label class="inline">Name<input id="name" maxlength="11" autocomplete="off" spellcheck="false"></label><label class="inline">Start from<select id="start"></select></label><button type="button" class="tool" id="undo">Undo</button><button type="button" class="tool" id="redo">Redo</button></div></section>
       <div class="editor"><section class="stage" aria-label="Preview">
           <div class="row between"><div class="seg" role="group" aria-label="Appearance"><button type="button" data-pol="0" aria-pressed="true">Dark</button><button type="button" data-pol="1" aria-pressed="false">Light</button></div><span class="row"><button type="button" class="text-link" id="close" aria-pressed="false">Larger screen</button><button type="button" class="text-link" id="motion">Pause</button></span></div>
@@ -24,7 +24,7 @@
           <div id="accent-row"><h3>Accents</h3><p class="small">Up to 11. The first is the one a theme opens with; the others are chosen on the Pocket. Each has a dark and a light version.</p><div class="accents" id="accents" role="group" aria-label="Accents"></div><div class="row" id="acc-tools"><button type="button" class="tool" id="acc-add">Add</button><button type="button" class="tool" id="acc-remove">Remove</button><button type="button" class="tool" id="acc-left">← Earlier</button><button type="button" class="tool" id="acc-right">Later →</button></div></div>
           <label class="inline"><strong>Album covers</strong><select id="covers"><option value="">As they are</option><option value="art">In the theme’s shades</option><option value="art4">In four flat shades, like the first Game Boy</option></select></label></section></div>
       <section aria-labelledby="g1"><div class="head"><h2 id="g1">More screens</h2><p>Click one to open it above.</p></div><ul class="strip" id="strip"></ul></section>
-      <section class="duo" id="finish" aria-labelledby="g2"><div><h2 id="g2">Save and share.</h2><p>Your work is kept in this browser as you go. TAU 0.9 cannot load theme files yet, so for now a saved file is for sharing and for this editor.</p>
+      <section class="duo" id="finish" aria-labelledby="g2"><div><h2 id="g2">Save and share.</h2><p>Your work is kept in this browser as you go. This site cannot put a theme on your card yet. To use one now, set the same colours on the Pocket under My Themes. A saved file is for sharing and for this editor.</p>
           <div class="row"><button type="button" class="button button-primary" id="save">Save theme file</button><button type="button" class="tool" id="share">Copy link</button><label class="tool">Open a file<input id="open" type="file" accept=".json,application/json" class="sr"></label></div><div id="finish-result" aria-live="polite"></div></div>
         <form class="panel" id="submit-form"><h3>Submit to the gallery</h3><label>Your name or nickname (public, optional)<input name="author" maxlength="60" autocomplete="nickname"></label><label>A few words about it (optional)<textarea name="note" rows="3" maxlength="600"></textarea></label>
           <label class="check"><input type="checkbox" name="rights" value="yes" required> I made this theme and release it for anyone to use (CC0).</label>

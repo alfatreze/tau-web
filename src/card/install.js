@@ -1,6 +1,6 @@
 // What an install would change on a card, worked out before anything is written.
 import { same } from './bytes.js';
-import { compose, entriesOf, needs, FLAG, MAX_METERS } from './meter-bin.js';
+import { compose, entriesOf, needs, abiOf, FLAG, MAX_METERS } from './meter-bin.js';
 import { WINAMP_BARS } from './tmeter.js';
 import { CardError, BIN, PACKS, PRESETS } from './card.js';
 
@@ -8,7 +8,7 @@ const ver = v => v.join('.');
 async function tauOn(card, slot, what) {
   const t = await card.tau();
   if (!t) throw new CardError('TAU is not installed on this card. Install it first (with Tau Omega or the release zip), then come back.');
-  if (!t.slots.has(slot)) throw new CardError(`TAU ${t.version} on this card cannot load ${what}. Update TAU to 0.8.0 or newer first.`);
+  if (!t.slots.has(slot)) throw new CardError(`TAU ${t.version} on this card cannot load ${what}. Update TAU first.`);
   return t;
 }
 export async function meterState(card) {
@@ -20,6 +20,13 @@ export async function meterState(card) {
 /* add: results of readPackage (all ok); remove: ids */
 export async function planMeters(card, add, remove = []) {
   const st = await meterState(card), list = st.list.slice(), steps = [], files = [], warnings = st.note ? [st.note] : [];
+  // A list made for an older TAU hides what this one brought: its own meters come up to date, and one it added since then joins.
+  if (st.source === 'user') {
+    let built = []; try { built = entriesOf(st.builtin ?? new Uint8Array()); } catch { /* the card's own meters are damaged: leave the list as it is */ }
+    const known = Math.max(...list.map(e => abiOf(e.pack))); let fresh = 0;
+    for (const b of built) { const i = list.findIndex(e => e.id === b.id); if (i < 0) { if (abiOf(b.pack) > known) { list.push(b); steps.push(`Add ${b.name}, which came with TAU ${st.tau.version}`); } } else if (abiOf(b.pack) > abiOf(list[i].pack)) { list[i] = { ...b, flags: list[i].flags }; fresh++; } }
+    if (fresh) steps.push(`Update ${fresh} built-in ${fresh === 1 ? 'meter' : 'meters'} to TAU ${st.tau.version}`);
+  }
   for (const id of remove) {
     const i = list.findIndex(e => e.id === id); if (i < 0) continue;
     if (id === WINAMP_BARS || list[i].flags & FLAG.fallback) throw new CardError('Winamp Bars cannot be removed: the player falls back to it when another meter fails.');
@@ -39,7 +46,7 @@ export async function planMeters(card, add, remove = []) {
   }
   if (list.length > MAX_METERS) throw new CardError(`The player holds at most ${MAX_METERS} meters. Remove one first.`);
   if (list.length !== st.list.length || list.some((e, i) => e !== st.list[i])) files.push({ path: BIN, before: st.own, after: compose(list), keep: true });
-  if (files.some(f => f.path === BIN)) steps.push(`Keep the other ${list.length - add.length} meters, in their order`);
+  if (files.some(f => f.path === BIN)) steps.push(`Keep the other meters, in their order`);
   return { steps, warnings, files, list, tau: st.tau };
 }
 export const meterFile = (base, add) => { const list = entriesOf(base); for (const { entry: e } of add) { const i = list.findIndex(x => x.id === e.id); if (i < 0) list.push(e); else list[i] = { ...e, flags: e.flags | list[i].flags & FLAG.fallback }; } return compose(list); };

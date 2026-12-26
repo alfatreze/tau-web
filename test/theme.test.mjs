@@ -1,7 +1,7 @@
 // The site's theme code against the player's own (the coming version's screens module).
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import * as th from '../src/theme/theme.js'; import { own, wear, copyOf, seed, suggest } from '../src/theme/player.js'; import { load } from '../src/player/screens.mjs'; import { NEXT, show } from '../src/player/views.js';
-const rd = n => fs.readFileSync(new URL('../public/player/' + n, import.meta.url)), start = async () => { const s = await load(await WebAssembly.compile(rd('next/screens.wasm'))); assert.ok(s.boot({ meters: rd('next/tau-packs.bin'), cover: rd('cover.timg') })); s.run(400); return s; };
+import * as th from '../src/theme/theme.js'; import { own, wear, copyOf, seed, suggest } from '../src/theme/player.js'; import { load } from '../src/player/screens.mjs'; import { SCREENS, show } from '../src/player/views.js';
+const rd = n => fs.readFileSync(new URL('../public/player/' + n, import.meta.url)), start = async () => { const s = await load(await WebAssembly.compile(rd('screens.wasm'))); assert.ok(s.boot({ meters: rd('tau-packs.bin'), cover: rd('cover.timg') })); s.run(400); return s; };
 const s = await start(), copies = th.BUILTIN.map((_, i) => copyOf(s, i));
 
 test('the built-in themes are the player\'s, byte for byte', () => { assert.equal(s.x.scr_theme_count(), th.BUILTIN.length); th.BUILTIN.forEach((t, i) => { assert.deepEqual(th.encode(t, false), seed(s, i), t.name); assert.equal(t.names.length, t.light.accents.length); }); });
@@ -21,7 +21,7 @@ test('refusals', () => {
 });
 test('every colour reads back as itself', () => { for (let c = 0; c < 65536; c++) if (th.snap(th.toHex(c)) !== c) assert.fail(String(c)); });
 test('each screen of the coming player looks the same whatever was open before, and all differ', async () => {
-  const pic = (q, id) => { show(q, id, NEXT); return `${q.state.view}:${Buffer.from(q.raw().slice(0, 400 * 360).buffer).toString('base64')}`; }, still = NEXT.filter(x => !['nowplaying', 'fullscreen', 'configure', 'equalizer', 'vu'].includes(x.id)), fresh = [], q = await start(), copy = [copyOf(q, 3)];
+  const pic = (q, id) => { show(q, id); return `${q.state.view}:${Buffer.from(q.raw().slice(0, 400 * 360).buffer).toString('base64')}`; }, still = SCREENS.filter(x => !['nowplaying', 'fullscreen', 'configure', 'equalizer', 'vu'].includes(x.id)), fresh = [], q = await start(), copy = [copyOf(q, 3)];
   for (const x of still) { const one = await start(); own(one, copy); wear(one, 1, 0); fresh.push(pic(one, x.id)); } assert.equal(new Set(fresh).size, fresh.length);
-  own(q, copy); wear(q, 1, 0); for (let i = 0; i < 150; i++) { const n = i * 7 % NEXT.length + i % 5, x = NEXT[n % NEXT.length]; const now = pic(q, x.id), k = still.indexOf(x); if (k >= 0) assert.ok(now === fresh[k], `${x.name}, step ${i}`); } assert.equal(q.state.fault, 0);
+  own(q, copy); wear(q, 1, 0); for (let i = 0; i < 150; i++) { const n = i * 7 % SCREENS.length + i % 5, x = SCREENS[n % SCREENS.length]; const now = pic(q, x.id), k = still.indexOf(x); if (k >= 0) assert.ok(now === fresh[k], `${x.name}, step ${i}`); } assert.equal(q.state.fault, 0);
 });

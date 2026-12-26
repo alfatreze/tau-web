@@ -40,3 +40,15 @@ test('the file layer: names, copies and changes', () => {
   const m = new Made(); m.write((1 << 20) - 1, new Uint8Array([5, 6])); assert.deepEqual([...m.read((1 << 20) - 1, 9)], [5, 6]); m.cut(1 << 20); m.cut((1 << 20) + 1); assert.equal(m.read(1 << 20, 1)[0], 0);
 });
 test('the engine file is the one the licence list was made for, and asks for no network', () => { const imports = WebAssembly.Module.imports(eng); assert.ok(imports.every(i => i.module === 'wasi_snapshot_preview1' && !i.name.startsWith('sock_'))); const n = fs.readFileSync(new URL('../public/engine/NOTICES.txt', import.meta.url), 'utf8'); assert.match(n, /symphonia .*MPL-2.0/); assert.match(n, /Mozilla Public License Version 2.0/); });
+test('single songs with their lyrics, a picture and other files beside them', async () => {
+  const slots = JSON.parse(fs.readFileSync(new URL('../src/data/data-slots.json', import.meta.url))), c = card({ 'Cores/alfatreze.TAU/core.json': json({ core: { metadata: { version: '0.9.0', platform_ids: ['tau'], shortname: 'TAU', author: 'alfatreze' } } }), 'Cores/alfatreze.TAU/data.json': json(slots) });
+  const p = await job(c).plan([own('One.mp3', mp3('One')), own('One.lrc', Buffer.from('[00:00.00]Hello\n[00:01.00]World\n')), own('notes.pdf', Buffer.from('x')), own('list.txt', Buffer.from('x'))]), w = p.write.map(x => x.path.replace(C, ''));
+  assert.equal(p.report.added, 2, 'the song and its words'); assert.ok(w.includes('One.mp3') && w.includes('One.lrc'), w.join()); assert.ok(w.includes('tau-lyrics.bin'), w.join()); assert.ok(!w.some(x => /pdf|txt/.test(x)), w.join());
+});
+test('damaged pictures do not stop the music: in a folder, on the card, inside a song', async () => {
+  const pic = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]), body = Buffer.concat([Buffer.from('\0image/jpeg\0\x03\0', 'latin1'), pic]), h = Buffer.alloc(10); h.write('APIC'); h.writeUInt32BE(body.length, 4);
+  const plain = mp3('Three', 'Ada', 'Inside'), tag = 10 + (plain[6] << 21 | plain[7] << 14 | plain[8] << 7 | plain[9]), inside = Buffer.concat([plain.subarray(0, tag), h, body, plain.subarray(tag)]), n = tag - 10 + h.length + body.length; for (let i = 0; i < 4; i++) inside[6 + i] = n >> 7 * (3 - i) & 127;
+  const c = card({ [C + 'Old/1.mp3']: mp3('Old'), [C + 'Old/cover.jpg']: Buffer.from('RIFF....WEBP') }), j = job(c), p = await j.plan([own('New/2.mp3', mp3('Two')), own('New/front.png', pic), own('Inside/3.mp3', inside)]);
+  assert.equal(p.report.added, 2); assert.deepEqual(p.remove, []); const left = p.report.skipped.map(s => s.file).sort(); assert.ok(left.includes('/in/New/front.png') && left.includes('/card/' + C + 'Old/cover.jpg') && left.includes('/in/Inside/3.mp3'), left.join()); await j.write();
+  assert.ok(c.get(C + 'New/2.mp3') && c.get(C + 'Inside/3.mp3')); assert.equal(Buffer.from(c.get(C + 'Old/cover.jpg')).toString(), 'RIFF....WEBP'); assert.deepEqual((await job(c).plan()).write, []);
+});

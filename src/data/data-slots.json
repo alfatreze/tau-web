@@ -1,0 +1,106 @@
+{
+    "data": {
+        "magic": "APF_VER_1",
+        "data_slots": [
+            {
+                "name": "Firmware",
+                "id": 1,
+                "required": true,
+                "parameters": "0x10A",
+                "filename": "tau.rom",
+                "address": "0x00000000"
+            },
+            {
+                "name": "Audio file",
+                "id": 2,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x0",
+                "extensions": [
+                    "mp3",
+                    "flac"
+                ]
+            },
+            {
+                "name": "Tau loading artwork",
+                "id": 4,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x2",
+                "filename": "tau-loading.bin"
+            },
+            {
+                "name": "Media library index",
+                "id": 5,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x0",
+                "filename": "tau-library.tdb"
+            },
+            {
+                "name": "Cold image",
+                "id": 6,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x2",
+                "filename": "tau-cold.bin"
+            },
+            {
+                "name": "Assets",
+                "id": 8,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x0",
+                "filename": "tau-assets.bin"
+            },
+            {
+                "name": "Cover image",
+                "id": 7,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x0",
+                "extensions": [
+                    "timg"
+                ]
+            },
+            {
+                "name": "Meter packs",
+                "id": 9,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x2",
+                "filename": "tau-packs.bin"
+            },
+            {
+                "name": "Meters",
+                "id": 10,
+                "required": false,
+                "deferload": true,
+                "parameters": "0x0",
+                "filename": "tau-meters.bin"
+            },
+            {
+                "name": "Meter settings",
+                "id": 11,
+                "required": false,
+                "nonvolatile": true,
+                "parameters": "0x22",
+                "filename": "tau-meter-settings.bin",
+                "size_exact": 8192,
+                "size_maximum": 8192,
+                "address": "0x30000000"
+            },
+            {
+                "name": "User data",
+                "id": 12,
+                "required": false,
+                "nonvolatile": true,
+                "parameters": "0x22",
+                "filename": "tau-user.bin",
+                "size_exact": 131072,
+                "size_maximum": 131072,
+                "address": "0x50000000"
+            }
+        ]
+    }
+}

@@ -21,9 +21,9 @@ npm run preview
 | Page | What it does |
 |---|---|
 | `library.html` | Add music to the card and update the library, in the browser (`?practice` uses a pretend card) |
-| `next.html` | What the coming TAU 0.9 brings, on its own live player |
+| `new.html` | What TAU 0.9 brought, on the live player |
 | `meters.html` | The player running live, the built-in and community meters, a check for your own `.tmeter`, install, submit |
-| `themes.html` | The themes of the coming TAU 0.9, from listeners too; submit |
+| `themes.html` | The built-in themes, and themes from listeners; submit |
 | `theme-editor.html` | Make a 0.9 theme and see it on the player's screens |
 | `admin.html` | The owner's review queue; needs the admin key |
 
@@ -31,7 +31,6 @@ The previews are not drawings. `public/player/screens.wasm` is Tau Alpha's own s
 
 ```sh
 python3 tools/sync-tau.py ../tau-alpha RELEASE_ZIP
-python3 tools/sync-next.py CHECKOUT_OF_THE_COMING_VERSION DEV_PACKAGE_ZIP      # the 0.9 and theme pages: public/player/next, src/data/themes.json
 tools/build-library.sh [TAU_OMEGA_CHECKOUT]      # the library page: Tau Omega's own library code as public/engine/library.wasm, with its notices
 ```
 

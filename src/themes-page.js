@@ -1,6 +1,6 @@
 import { h, $, api, save, problemsList } from './site/dom.js';
 import { player, paint } from './player/live.js';
-import { show, NEXT } from './player/views.js';
+import { show } from './player/views.js';
 import { BUILTIN, POLS, problems, unreadable, clean, text, fileName, toCode } from './theme/theme.js';
 import { own, wear } from './theme/player.js';
 import { submitForm } from './site/submit.js';
@@ -15,7 +15,7 @@ function add(list, theme, { by, note }) {
   list.append(el); return c;
 }
 const cap = t => t[0].toUpperCase() + t.slice(1), cards = BUILTIN.map(t => add($('#gallery'), t, { note: cap(t.about) }));
-const step = () => new Promise(r => setTimeout(r)), first = player([], 'next/').then(async p => { s = p; show(s, 'nowplaying', NEXT); s.run(1500); for (const c of cards) { draw(c); await step(); } }).catch(() => { $('#preview-status').textContent = 'The previews could not be loaded. Please reload the page.'; });
+const step = () => new Promise(r => setTimeout(r)), first = player().then(async p => { s = p; show(s, 'nowplaying'); s.run(1500); for (const c of cards) { draw(c); await step(); } }).catch(() => { $('#preview-status').textContent = 'The previews could not be loaded. Please reload the page.'; });
 api('items?kind=theme').then(async ({ items }) => { const good = items.filter(it => !problems(it.theme).length), made = good.map(it => add($('#community'), it.theme, { by: `by ${it.author || 'an unnamed listener'}`, note: it.note })); status.textContent = made.length ? '' : 'Nothing here yet. Yours could be the first.'; await first; for (const c of made) { draw(c); await step(); } }).catch(e => { status.textContent = `The community themes could not be loaded. ${e.message}`; });
 
 const form = $('#submit-form'), out = $('#file-result'); let mine;

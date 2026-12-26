@@ -18,6 +18,8 @@ async function walk(dir, at, files, sync, seen) {
     const f = await (h.getFile ? h : await dir.getFileHandle(name)).getFile(); files.put(`${at}/${name}`, new Source(f.size, f.lastModified ?? 0, (a, b) => sync(f.slice(a, b)), f)); seen(name);
   }));
 }
+// Of single files only these are named to the engine; it finds the lyrics and the cover beside a song itself, and refuses to be told twice.
+const SONG = /\.(mp3|flac|wav|wave|aiff?|aifc|m4a|m4b|mp4|aac|ogg|oga|m3u|cue)$/i;
 export class Job {
   /* card, memory: folder handles. memory = this browser's own folder for earlier copies (may be null). engine: the compiled module. say: progress messages */
   constructor({ card, memory, engine, sync, say = () => {} }) { Object.assign(this, { card, memory, engine, sync, say }); }
@@ -36,9 +38,9 @@ export class Job {
   async look() { await this.read(); return this.ask(['look', '/card']); }
   /* songs: [{ path, file }] as chosen or dropped. -> what would change; nothing has been written */
   async plan(songs = [], even = false) {
-    await this.read(); const tops = new Set();
-    for (const { path, file } of songs) { if (path.split('/').some(p => junk(p) || p === '..')) continue; tops.add(path.split('/')[0]); this.files.put('/in/' + path, new Source(file.size, file.lastModified ?? 0, (a, b) => this.sync(file.slice(a, b)), file)); }
-    const report = await this.ask(['update', '/card', '/data', ...(even ? ['--even'] : []), ...[...tops].map(t => '/in/' + t)]);
+    await this.read(); const tops = new Set(), loose = new Set();
+    for (const { path, file } of songs) { if (path.split('/').some(p => junk(p) || p === '..')) continue; tops.add(path.split('/')[0]); if (!path.includes('/')) loose.add(path); this.files.put('/in/' + path, new Source(file.size, file.lastModified ?? 0, (a, b) => this.sync(file.slice(a, b)), file)); }
+    const report = await this.ask(['update', '/card', '/data', ...(even ? ['--even'] : []), ...[...tops].filter(t => !loose.has(t) || SONG.test(t)).map(t => '/in/' + t)]);
     const c = this.todo = changes(this.files, '/card', this.before); c.write.sort((a, b) => rank(a) - rank(b) || (a.path < b.path ? -1 : 1));
     return { report, write: c.write.map(w => ({ path: w.path, size: w.node.size, isNew: !w.old, from: w.from })), remove: c.remove, bytes: c.write.reduce((n, w) => n + w.node.size, 0) };
   }

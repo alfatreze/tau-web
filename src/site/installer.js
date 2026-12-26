@@ -3,14 +3,16 @@ import { h, save } from './dom.js';
 import { supported, choose, reopen, apply, explain, Card, COMMON } from '../card/card.js';
 import { planMeters, meterState, meterFile } from '../card/install.js';
 import { files } from '../player/live.js';
+import firmware from '../data/firmware.json' with { type: 'json' };
+import slots from '../data/data-slots.json' with { type: 'json' };
 import builtinMeters from '../data/builtin-meters.json' with { type: 'json' };
 
 export const practice = new URLSearchParams(location.search).has('practice');
-/* ?practice: a pretend card inside the browser's own storage, a fresh TAU 0.8.0, for trying the window without a Pocket */
+/* ?practice: a pretend card inside the browser's own storage, a fresh card with the newest TAU, for trying the window without a Pocket */
 export async function practiceCard() {
-  const top = await navigator.storage.getDirectory(), root = await top.getDirectoryHandle('practice-card', { create: true }), c = new Card(root), enc = t => new TextEncoder().encode(JSON.stringify(t));
+  const top = await navigator.storage.getDirectory(), root = await top.getDirectoryHandle(`practice-card-${firmware.release.version}`, { create: true }), c = new Card(root), enc = t => new TextEncoder().encode(JSON.stringify(t));
   if (!await c.read('Cores/alfatreze.TAU/core.json').catch(() => null)) {
-    await c.write('Cores/alfatreze.TAU/core.json', enc({ core: { metadata: { version: '0.8.0', platform_ids: ['tau'], shortname: 'TAU', author: 'alfatreze' } } })); await c.write('Cores/alfatreze.TAU/data.json', enc({ data: { data_slots: ['tau-assets.bin', 'tau-packs.bin', 'tau-meters.bin'].map(filename => ({ filename })) } }));
+    await c.write('Cores/alfatreze.TAU/core.json', enc({ core: { metadata: { version: firmware.release.version, platform_ids: ['tau'], shortname: 'TAU', author: 'alfatreze' } } })); await c.write('Cores/alfatreze.TAU/data.json', enc(slots));
     await c.write('Assets/tau/alfatreze.TAU/tau-packs.bin', (await files()).packs);
   }
   return Object.assign(await Card.open(root), { name: 'Practice card' });
@@ -23,7 +25,7 @@ export function install(what) {
   let busy = false; box.addEventListener('cancel', e => { if (busy) e.preventDefault(); }); box.addEventListener('close', () => box.remove());
   const show = (...kids) => { body.replaceChildren(...kids.flat().filter(Boolean)); }, button = (text, onclick, cls = 'button button-primary') => h('button', { type: 'button', class: cls, onclick }, text), fail = e => { const m = explain(e); start(m ? h('p', { class: 'notice bad', role: 'alert' }, m) : null); };
   const byHand = () => h('details', { open: !supported() && !practice }, h('summary', {}, 'Do it by hand instead'), h('ol', {}, h('li', {}, 'Download the file: ', button('Download tau-meters.bin', async () => { try { save('tau-meters.bin', meterFile((await files()).packs, what.packages)); } catch (e) { show(h('p', { class: 'notice bad' }, e.message)); } }, 'text-link')),
-    h('li', {}, 'Put it on the SD card in the folder ', h('code', {}, COMMON.slice(0, -1)), '.'), h('li', {}, 'Eject the card, then start TAU.')), h('p', { class: 'small' }, 'This file holds the seven built-in meters and the ones you chose. If your card already has a tau-meters.bin, it replaces that list, so use the button above to keep what is there. Presets are not included.'));
+    h('li', {}, 'Put it on the SD card in the folder ', h('code', {}, COMMON.slice(0, -1)), '.'), h('li', {}, 'Eject the card, then start TAU.')), h('p', { class: 'small' }, 'This file is for TAU 0.9. It holds the eight built-in meters and the ones you chose. If your card already has a tau-meters.bin, it replaces that list, so use the button above to keep what is there. Presets are not included.'));
   function start(note) {
     const go = pick => async () => { try { show(h('p', { role: 'status' }, 'Reading the card…')); card = await pick(); if (!card) return start(); await look(); } catch (e) { card = null; fail(e); } };
     if (practice) return show(note, h('p', { class: 'notice' }, 'Practice mode: this uses a pretend card in your browser. No real card is touched.'), button('Open the practice card', go(practiceCard)));

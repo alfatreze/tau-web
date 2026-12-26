@@ -5,7 +5,7 @@ import { chrome } from './src/partials/chrome.mjs';
 // Kept in the repository, left out of the published site: old release zips, source files of models, and pictures no page uses.
 const unpublished = ['downloads', 'licenses/pocket-sync', 'assets/pocket-sync', 'assets/pocket-sync-board.glb', 'assets/figma-artwork-absent.png', 'assets/tau-player-placeholder.png', 'assets/pocket-assembly/pocket-body.glb',
   'assets/pocket-v2/pocket-v2.blend1', 'assets/pocket-v2/pocket-v2.before-native-guide.glb'];
-const pages = { main: 'index.html', technical: 'technical.html', meters: 'meters.html', themes: 'themes.html', library: 'library.html', next: 'next.html', themeEditor: 'theme-editor.html', admin: 'admin.html', notFound: '404.html', modelLab: 'model-lab.html' };
+const pages = { main: 'index.html', technical: 'technical.html', meters: 'meters.html', themes: 'themes.html', library: 'library.html', new: 'new.html', themeEditor: 'theme-editor.html', admin: 'admin.html', notFound: '404.html', modelLab: 'model-lab.html' };
 
 export default defineConfig({
   base: './', worker: { format: 'es' },

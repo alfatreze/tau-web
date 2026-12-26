@@ -5,18 +5,17 @@ import { WORDS, LANGUAGES } from './sample.js';
 import front from '../data/pocket-front.json' with { type: 'json' };
 const base = import.meta.env?.BASE_URL ?? './', get = async (n, how) => { const r = await fetch(`${base}player/${n}`); if (!r.ok) throw new Error('The preview could not be loaded'); return how === 'json' ? r.json() : new Uint8Array(await r.arrayBuffer()); };
 const once = {};
-/* dir: '' the released player, 'next/' the coming one */
-export const files = (dir = '') => once[dir] ??= Promise.all([get(dir + 'screens.wasm').then(b => WebAssembly.compile(b)), get(dir + 'tau-packs.bin'), get('cover.timg'), get('presets.json', 'json')]).then(([wasm, packs, cover, pre]) => ({ wasm, packs, cover, presets: Object.fromEntries(Object.entries(pre).map(([k, v]) => [k, new Uint8Array(v)])) })).catch(e => { delete once[dir]; throw e; });
-/* extra: checked packages (readPackage) to add to the seven built-in meters */
-export async function player(extra = [], dir = '') {
-  const f = await files(dir), s = await load(f.wasm), presets = { ...f.presets };
+export const files = () => once.all ??= Promise.all([get('screens.wasm').then(b => WebAssembly.compile(b)), get('tau-packs.bin'), get('cover.timg'), get('presets.json', 'json')]).then(([wasm, packs, cover, pre]) => ({ wasm, packs, cover, presets: Object.fromEntries(Object.entries(pre).map(([k, v]) => [k, new Uint8Array(v)])) })).catch(e => { delete once.all; throw e; });
+/* extra: checked packages (readPackage) to add to the built-in meters; words: sample lyrics for the sample library */
+export async function player(extra = [], words = true) {
+  const f = await files(), s = await load(f.wasm), presets = { ...f.presets };
   for (const p of extra) for (const [n, b] of p.files) if (n.startsWith('presets/')) presets[`tau-presets/${p.entry.id.slice(0, 8)}/${n.slice(8)}`] = b;
   if (!s.boot({ meters: extra.length ? meterFile(f.packs, extra) : f.packs, cover: f.cover, presets })) throw new Error('The player refused the meter list');
-  if (dir) for (let i = 0; i < 64; i++) s.file('/lyrics/' + String(i).padStart(2, '0'), WORDS);
+  if (words) for (let i = 0; i < 64; i++) s.file('/lyrics/' + String(i).padStart(2, '0'), WORDS);
   return s;
 }
-/* The menu language of the coming version: v counts through LANGUAGES */
-export async function speak(s, v) { const code = LANGUAGES[v][0]; if (code) { s.words ??= {}; const n = `tau-lang-${code}.bin`; if (!s.words[code]) { const b = await get(`next/lang/${n}`); if (!s.file(n, b)) throw new Error('This language could not be loaded.'); s.words[code] = true; } } s.x.scr_lang(v); s.run(260); }
+/* The menu language: v counts through LANGUAGES */
+export async function speak(s, v) { const code = LANGUAGES[v][0]; if (code) { s.words ??= {}; const n = `tau-lang-${code}.bin`; if (!s.words[code]) { const b = await get(`lang/${n}`); if (!s.file(n, b)) throw new Error('This language could not be loaded.'); s.words[code] = true; } } s.x.scr_lang(v); s.run(260); }
 const small = typeof document === 'undefined' ? null : Object.assign(document.createElement('canvas'), { width: W, height: H }), big = small && document.createElement('canvas');
 /* data-sharp="fit": the canvas has the page's real pixels, and the picture is first enlarged in whole steps, so every line of the small text survives. data-sharp="2": always twice as large. */
 export function paint(canvas, s) {

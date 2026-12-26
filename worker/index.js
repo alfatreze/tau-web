@@ -2,7 +2,7 @@
 // An uploaded file is only ever read, checked and stored. It is never run here.
 import { readPackage, LIMIT } from '../src/card/tmeter.js';
 import { problems, unreadable, clean } from '../src/theme/theme.js';
-import { needs } from '../src/card/meter-bin.js';
+import { needs, NEWEST } from '../src/card/meter-bin.js';
 import { sha256 } from '../src/card/bytes.js';
 import builtin from '../src/data/builtin-meters.json' with { type: 'json' };
 
@@ -45,7 +45,7 @@ async function submit(req, env, now) {
   if (kind === 'meter') {
     const p = await readPackage(bytes); if (!p.ok) throw new Refuse(422, 'The package did not pass the check.', p.why.slice(0, 12).map(w => text(w, 240)));
     if (builtin.includes(p.manifest.id)) throw new Refuse(409, 'This is one of the meters that ship with TAU. A changed version needs an id of its own.');
-    const no = needs(p.abi, 0, 0); if (no) throw new Refuse(422, `This meter ${no}.`);
+    const no = needs(p.abi, 0, NEWEST); if (no) throw new Refuse(422, `This meter ${no}.`);
     Object.assign(it, { name: text(p.manifest.name, 23), author: text(p.manifest.author, 60), licence: text(p.manifest.licence, 80), version: p.manifest.version, ref: p.manifest.id });
     if (!it.source) it.source = link(p.manifest.source || p.manifest.homepage || ''); if (!it.source) throw new Refuse(422, 'A meter is code that runs on people\'s devices, so it needs a public link to its source.');
   } else {

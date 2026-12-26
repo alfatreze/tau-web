@@ -4,7 +4,9 @@ import { crc32, view, latin1, ascii, pad4, hex8 } from './bytes.js';
 export const HDR = 40, TOC = 256, MAX_METERS = 64, MAX_BIN = 4456448, WINDOW = 0x24970000, WINDOW_SIZE = 0x10000, PACK_HDR = 48, MAX_NAME = 23;
 const MAX_PREVIEW = 1024, PAL = 64, PIXELS = 56 * 32, MAX_PARAMS = 48;
 export const FLAG = { visible: 1, fallback: 2, binaryOnly: 4 };
-export const ABI = 0x0102;                                       // the host table of TAU 0.8
+const ABI = tau => tau >= 0x0009 ? 0x0104 : 0x0102;                // the newest meter interface of a TAU version (0.9: 1.4, 0.8: 1.2)
+export const NEWEST = 0x0009;
+export const abiOf = pack => pack[4] | pack[5] << 8;
 export const CODES = ['OK', 'SIZE', 'MAGIC', 'VERSION', 'CRC', 'COUNT', 'LAYOUT', 'ID', 'HASH', 'DUP', 'NAME', 'PACK', 'WINDOW', 'PREVIEW', 'RESERVED', 'ORIGIN', 'PARAMS', 'READ', 'DESC', 'FILECRC', 'NOFALLBACK'];
 export class BinError extends Error { constructor(name, row = -1, msg = '') { super(`${name}${row >= 0 ? ` (row ${row})` : ''}${msg ? `: ${msg}` : ''}`); this.code = CODES.indexOf(name); this.codeName = name; this.row = row; } }
 
@@ -111,6 +113,6 @@ export function parse(b) {
 export const entriesOf = b => parse(b).map(r => ({ id: r.id, name: r.name, version: r.version, pack: b.slice(r.packOff, r.packOff + r.packSize), tauMin: r.tauMin, flags: r.flags, paramsRev: r.paramsRev }));
 /* '' = this TAU can run it, else the reason */
 export function needs(abi, tauMin, tau) {
-  if (abi >> 8 !== ABI >> 8 || (abi & 255) > (ABI & 255)) return 'needs a newer TAU (meter interface ' + (abi >> 8) + '.' + (abi & 255) + ')';
+  if (abi >> 8 !== ABI(tau) >> 8 || (abi & 255) > (ABI(tau) & 255)) return 'needs a newer TAU (meter interface ' + (abi >> 8) + '.' + (abi & 255) + ')';
   return tauMin > tau ? `needs TAU ${tauMin >> 8}.${tauMin & 255} or newer` : '';
 }
