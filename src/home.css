@@ -1,5 +1,6 @@
 @import './style.css';
 @import './chrome.css';
+@import './window.css';
 /* Homepage: what differs from the shared styles. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hero { min-height: min(860px, calc(100svh - 64px)); } .hero .lede { font-size: 18px; max-width: 430px; }
@@ -29,3 +30,4 @@
 @media (max-width: 800px) { .hero { min-height: 880px; padding-top: 56px; } .device-stage { inset: 47% -17% 0 10%; } .hero-actions { flex-wrap: nowrap; margin-top: 26px; } }
 @media (max-width: 800px) { .device-stage { left: 0; right: 0; } .hero-actions { flex-direction: row; align-items: center; } }
 .coming { margin-top: 28px; padding: 14px 16px; border-left: 3px solid var(--electric); background: #9eabff14; border-radius: 0 8px 8px 0; font-size: 16px; line-height: 1.5; max-width: 480px; } .coming a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+#install-tau { border: 0; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }

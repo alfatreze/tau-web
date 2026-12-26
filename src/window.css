@@ -1,0 +1,19 @@
+/* The windows that work on a card, and the small parts they share with the pages. */
+.page button, dialog button { font: inherit; cursor: pointer; }
+.page button:disabled, dialog button:disabled { opacity: .45; cursor: default; }
+.page .button, dialog .button { border: 0; font-size: 14px; font-weight: 600; margin: 0; padding: 14px 20px; }
+.page .button-outline, dialog .button-outline { border: 1px solid #576b65; background: none; color: var(--mint); }
+.text-link { background: none; border: 0; padding: 6px 0; color: var(--mint); text-decoration: underline; text-underline-offset: 3px; font-size: .95rem; }
+.tool { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #576b65; border-radius: 8px; background: none; color: var(--ink) !important; font-size: .92rem; cursor: pointer; }
+.tool:hover:not(:disabled) { border-color: var(--mint); } .tool:focus-within { outline: 2px solid var(--mint); outline-offset: 3px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; } .between { justify-content: space-between; }
+.sr { position: absolute; width: 1px; height: 1px; opacity: 0; } .hp { position: absolute; left: -9999px; }
+.check { display: flex; gap: 10px; align-items: flex-start; } .check input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--mint); }
+.notice { padding: 12px 14px; border-left: 3px solid var(--electric); background: #9eabff14; border-radius: 0 8px 8px 0; color: var(--ink) !important; font-size: .94rem; } .notice.bad { border-color: #ff8f7a; background: #ff8f7a18; } .notice.good { border-color: var(--mint); background: #9dffde14; } .notice ul { margin: 8px 0 0; padding-left: 18px; }
+dialog.install { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 0; color: var(--ink); background: #0d1919; border: 1px solid #74cbb077; border-radius: 16px; } dialog::backdrop { background: #030808cc; }
+dialog.install header { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 22px 24px 0; } dialog h2 { font-size: 26px; letter-spacing: -.03em; margin: 0; overflow-wrap: anywhere; } dialog h3 { font-size: 17px; margin: 0; } .close { width: 44px; height: 44px; margin: -8px -10px 0 0; border: 0; background: none; color: var(--ink); font-size: 26px !important; }
+.dialog-body { display: grid; gap: 16px; padding: 16px 24px 26px; } .dialog-body p, .dialog-body ul, .dialog-body ol { margin: 0; line-height: 1.5; } .dialog-body li { margin: 4px 0; } .dialog-body fieldset { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; } .dialog-body details > * + * { margin-top: 10px; } .dialog-body code { font: .9em 'DM Mono', monospace; overflow-wrap: anywhere; } .dialog-body progress { width: 100%; accent-color: var(--mint); } summary { cursor: pointer; }
+.page .button, dialog .button { justify-content: center; }
+.dialog-body .small { font-size: .86rem; } .dialog-body a { color: var(--mint); } .dialog-body select { min-height: 44px; width: 100%; padding: 0 10px; color: var(--ink); background: #071011; border: 1px solid #576b65; border-radius: 8px; font: inherit; } .dialog-body .inline { display: grid; gap: 6px; }
+.mine { list-style: none; padding: 0; } .mine li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 0; margin: 0 !important; border-bottom: 1px solid var(--line); } .mine strong { flex: 1 1 110px; } .mine .is-off strong { opacity: .5; text-decoration: line-through; } .mine .row { gap: 8px; }
+.dots { display: inline-flex; } .dots .dot { display: block; width: 18px; height: 18px; margin: 0 0 0 -5px; border: 1px solid #ffffff55; border-radius: 50%; } .dots .dot:first-child { margin-left: 0; }

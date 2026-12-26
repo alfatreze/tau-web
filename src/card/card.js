@@ -1,7 +1,7 @@
 // The Pocket's SD card in the browser. Based on Pocket World's card code (same author): choose, recognise and remember a card, then read and write only TAU's own files.
 import { same, sha256 } from './bytes.js';
 
-export const CORE = 'alfatreze.TAU', COMMON = 'Assets/tau/common/', BIN = COMMON + 'tau-meters.bin', PACKS = `Assets/tau/${CORE}/tau-packs.bin`, PRESETS = COMMON + 'tau-presets/';
+export const CORE = 'alfatreze.TAU', COMMON = 'Assets/tau/common/', BIN = COMMON + 'tau-meters.bin', PACKS = `Assets/tau/${CORE}/tau-packs.bin`, PRESETS = COMMON + 'tau-presets/', USER = `Saves/tau/${CORE}/tau-user.bin`;
 export const supported = () => typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 
 const store = fn => new Promise((ok, no) => {
@@ -20,7 +20,8 @@ export async function reopen(ask) {
   if (await h.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(ask && await h.requestPermission({ mode: 'readwrite' }) === 'granted')) return null;
   return Card.open(h);
 }
-export class CardError extends Error {}
+/* needs: 'tau' = installing or updating TAU would help */
+export class CardError extends Error { constructor(m, needs) { super(m); this.needs = needs; } }
 export function explain(e) {
   if (e instanceof CardError) return e.message;
   const n = e?.name, m = String(e?.message || e);
@@ -58,7 +59,7 @@ export class Card {
     try {
       const version = JSON.parse(new TextDecoder().decode(core)).core.metadata.version, [a, b] = version.split('.').map(Number);
       return { version, tau: a << 8 | b, slots: new Set(JSON.parse(new TextDecoder().decode(data)).data.data_slots.map(s => s.filename)) };
-    } catch { throw new CardError('The TAU files on this card are damaged. Install TAU again, then come back.'); }
+    } catch { throw new CardError('The TAU files on this card are damaged. Install TAU again, then come back.', 'tau'); }
   }
 }
 /* A plan: { steps: [text], files: [{ path, before: bytes|null, after: bytes|null }] }. Nothing has been written yet.
@@ -79,6 +80,6 @@ export async function apply(card, plan, progress = () => {}) {
     let restored = true;
     for (const f of done.reverse()) try { if (f.before) await card.write(f.path, f.before); else if (await card.read(f.path)) await card.remove(f.path); } catch { restored = false; }
     const why = explain(e) || 'It was cancelled.';
-    throw new CardError(restored ? `${why} The card is as it was before.` : `${why} The previous files could not be put back: connect the card and check it before you use it. Copies that end in .prev are in Assets/tau/common.`);
+    throw new CardError(restored ? `${why} The card is as it was before.` : `${why} The previous files could not be put back: connect the card and do this again before you use it.${plan.files.some(f => f.keep) ? ' Copies that end in .prev are in Assets/tau/common.' : ''}`);
   }
 }

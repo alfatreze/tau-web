@@ -15,9 +15,9 @@ async function inflate(data, size) {
   return out;
 }
 /* -> { files: Map(name -> bytes), why: [reason] }; limits and paths are checked before anything is unpacked */
-export async function unzip(b) {
+export async function unzip(b, limit = LIMIT) {
   const why = [], files = new Map(), bad = () => ({ files, why: [...why, 'This is not a usable zip file'] });
-  if (b.length > LIMIT) why.push(`The package is ${commas(b.length)} bytes: the limit is 4 MiB (${commas(LIMIT)} bytes)`);
+  if (b.length > limit) why.push(`The package is ${commas(b.length)} bytes: the limit is ${limit >> 20} MiB (${commas(limit)} bytes)`);
   const d = view(b), u16 = o => d.getUint16(o, true), u32 = o => d.getUint32(o, true);
   let e = b.length - 22; const low = Math.max(0, e - 65535);
   while (e >= low && !(u32(e) === 0x06054b50 && e + 22 + u16(e + 20) === b.length)) e--;
@@ -32,7 +32,7 @@ export async function unzip(b) {
     list.push(f); declared += f.size; names.set(name, (names.get(name) || 0) + 1);
   }
   if (o !== e) return bad();
-  if (declared > LIMIT) why.push(`The files inside add up to ${commas(declared)} bytes: the limit is 4 MiB (${commas(LIMIT)} bytes)`);
+  if (declared > limit) why.push(`The files inside add up to ${commas(declared)} bytes: the limit is ${limit >> 20} MiB (${commas(limit)} bytes)`);
   for (const [n, c] of names) {
     if (c > 1) why.push(`${n} appears twice in the package`);
     const parts = n.split('/');

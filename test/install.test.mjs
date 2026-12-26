@@ -22,7 +22,7 @@ test('existing meters keep order, hidden flag and versions; .prev is kept; remov
 test('presets already on the card are not touched', async () => { const p = PRESETS + tunnel.entry.id.slice(0, 8) + '/index.tpi', [f, c] = await open(base({ [p]: 'mine' })); await apply(c, await planMeters(c, [tunnel])); assert.equal(Buffer.from(f.get(p)).toString(), 'mine'); });
 test('a damaged meter file is replaced from the built-in list, and kept', async () => { const [f, c] = await open(base({ [BIN]: 'junk' })), p = await planMeters(c, [liss]); assert.match(p.warnings[0], /damaged/); await apply(c, p); assert.deepEqual(names(f.get(BIN)), [...builtin, 'LISSAJOUS']); assert.equal(Buffer.from(f.get(BIN + '.prev')).toString(), 'junk'); });
 test('refusals: no TAU, old TAU, newer interface, id clash, not a card', async () => {
-  let [, c] = await open({ 'Cores/x/y': '' }).catch(() => [, null]); assert.equal(c, null); [, c] = await open({ 'Cores/x/y': '', 'Assets/z/y': '' }); await assert.rejects(planMeters(c, [liss]), /not installed/);
+  let [, c] = await open({ 'Cores/x/y': '' }).catch(() => [, null]); assert.equal(c, null); [, c] = await open({ 'Cores/x/y': '', 'Assets/z/y': '' }); await assert.rejects(planMeters(c, [liss]), /not on this card/);
   [, c] = await open(base({}, ['tau-assets.bin'], '0.7.5')); await assert.rejects(planMeters(c, [liss]), /0\.7\.5 .*cannot load/);
   [, c] = await open(base()); await assert.rejects(planMeters(c, [{ ...liss, abi: 0x0103 }]), /newer TAU/); await assert.rejects(planMeters(c, [{ ...liss, entry: { ...liss.entry, tauMin: 0x0009 } }]), /TAU 0\.9/); await assert.rejects(planMeters(c, [{ ...liss, entry: { ...liss.entry, id: bars.entry.id.slice(0, 8) + 'f'.repeat(24) } }]), /cannot tell apart/);
 });

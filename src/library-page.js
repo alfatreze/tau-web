@@ -1,7 +1,7 @@
 // The library page: choose the card, add songs, see what would change, write. The work itself is in src/library/, in a worker.
 import { h, $ } from './site/dom.js';
 import { supported, choose, reopen, explain, CardError } from './card/card.js';
-import { practice, practiceCard } from './site/installer.js';
+import { practice, practiceCard, installCore } from './site/installer.js';
 
 const desk = $('#desk'), AUDIO = /\.(mp3|flac|wav|wave|aiff?|aifc|m4a|m4b|mp4|aac|ogg|oga)$/i, count = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 const size = n => n < 1e6 ? `${Math.max(1, Math.round(n / 1000))} KB` : n < 1e9 ? `${Math.round(n / 1e6)} MB` : `${(n / 1e9).toFixed(1)} GB`, leaf = p => p.split('/').pop(), plain = p => p.replace(/^\/(card\/Assets\/tau\/common|in)\//, '').replace(/^Assets\/tau\/common\//, '');
@@ -16,17 +16,17 @@ function ask(what, told = () => {}) {
   return new Promise((ok, no) => { worker.onmessage = ({ data }) => { if (data.progress) told(data.progress); else if (data.failed) no(new CardError(data.failed)); else ok(data.done); }; worker.onerror = () => { stop(); no(new Error('The library engine could not be started. Please reload the page.')); }; worker.postMessage({ engine: new URL('./engine/library.wasm', document.baseURI).href, card: card.root, ...what }); });
 }
 const stop = () => { worker?.terminate(); worker = null; };
-const failed = (e, then) => { const m = explain(e); then(m ? h('p', { class: 'notice bad', role: 'alert' }, m) : null); };
+const failed = (e, then) => { const m = explain(e); then(m ? h('div', {}, h('p', { class: 'notice bad', role: 'alert' }, m), e.needs === 'tau' ? h('div', { class: 'row' }, button('Install TAU', installCore)) : null) : null); };
 
 function start(note) {
   const go = pick => async () => { try { show(h('p', { role: 'status' }, 'Reading the card…')); card = await pick(); if (!card) return start(); await open(); } catch (e) { card = null; failed(e, start); } };
-  if (practice) return show(note, h('div', { class: 'panel single' }, h('h2', {}, 'Practice mode'), h('p', {}, 'This uses a pretend card inside your browser. No real card is touched.'), h('div', { class: 'row' }, button('Open the practice card', go(practiceCard)))));
+  if (practice) return show(note, h('div', { class: 'panel single' }, h('h2', {}, 'Practice mode'), h('p', {}, 'This uses a pretend card inside your browser. No real card is touched.'), h('div', { class: 'row' }, button('Open the practice card', go(() => practiceCard())))));
   if (!supported()) return show(note, h('div', { class: 'panel single' }, h('h2', {}, 'This browser cannot open an SD card'), h('p', {}, 'Use Chrome, Edge or another Chromium browser on a computer. Or use ', h('a', { href: './#releases' }, 'Tau Omega'), ', the desktop app, which does the same and more.')));
   show(note, h('div', { class: 'panel single' }, h('h2', {}, 'Choose your card'), h('ol', { class: 'steps' }, h('li', {}, 'Put your Pocket’s SD card in this computer.'), h('li', {}, 'Choose the card itself: the folder with ', h('code', {}, 'Cores'), ' and ', h('code', {}, 'Assets'), ' in it.'), h('li', {}, 'Allow this site to edit it when the browser asks.')),
     h('div', { class: 'row' }, button('Choose the SD card', go(choose)), button('Use the last card', go(() => reopen(true)), 'button button-outline')), h('p', { class: 'small' }, 'No card at hand? ', h('a', { href: './library.html?practice' }, 'Try it on a pretend one.'))));
 }
 async function open(note) {
-  tau = await card.tau(); if (!tau) throw new CardError('TAU is not on this card. Install it first, then come back.');
+  tau = await card.tau(); if (!tau) throw new CardError('TAU is not on this card yet. Install it, then choose the card again.', 'tau');
   const line = h('p', { role: 'status' }, 'Reading the card…'); show(line); shelf = await ask({ do: 'look' }, p => { if (p.step === 'reading') line.textContent = `Reading the card… ${count(p.done, 'file')}`; }); home(note);
 }
 /* folders and files, chosen or dropped, as [{ path, file }] */

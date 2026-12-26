@@ -5,6 +5,7 @@ import { player, paint } from './player/live.js';
 import { KEY, VIEW } from './player/screens.mjs';
 import { fromSound, FINISH_THEME } from './player/sound.js';
 import firmware from './data/firmware.json' with { type: 'json' };
+import { installCore } from './site/installer.js';
 
 const status = document.querySelector('#device-status');
 const releaseStatus = document.querySelector('#release-status');
@@ -545,3 +546,5 @@ function animate(time){
   pocketModel?.update(frameDelta);
   drawScope(time); drawPlayerScreen(time, frameDelta); renderer.render(scene,camera); requestAnimationFrame(animate);
 } requestAnimationFrame(animate);
+
+document.querySelector('#install-tau').addEventListener('click', installCore); if (location.hash === '#install') installCore();

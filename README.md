@@ -36,6 +36,8 @@ tools/build-library.sh [TAU_OMEGA_CHECKOUT]      # the library page: Tau Omega's
 
 Card and file handling is in `src/card/`. Its output is compared byte for byte with Tau Alpha's Python tools (`npm test`). Add `?practice` to the address of any page to try installing on a pretend card in the browser.
 
+TAU itself is installed from `public/core/` (the release zip, copied there by `tools/sync-tau.py` with its SHA-256 in `src/data/firmware.json`), in `src/card/core.js`. A listener's own themes are written into the player's saved data, `Saves/tau/alfatreze.TAU/tau-user.bin`: `src/card/user-file.js` (compared with the player's C code) and `src/card/themes.js`. Every other part of that file is copied unchanged.
+
 ## Submissions and hosting
 
 One Cloudflare Worker (`worker/`, `wrangler.jsonc`) serves the site and its API: D1 keeps the records, KV the files. A second tiny Worker (`worker/redirect/`) sends the bare domain to `alpha.`. An upload is checked and stored, never run on the server, and is public only after the owner approves it.

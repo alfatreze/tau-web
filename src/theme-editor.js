@@ -4,6 +4,7 @@ import { SCREENS, show } from './player/views.js';
 import { BUILTIN, POLS, ACC_MAX, NAME_MAX, problems, unreadable, clean, nameOf, snap, toHex, text, fileName, toCode, fromCode } from './theme/theme.js';
 import { own, wear, copyOf, suggest } from './theme/player.js';
 import { submitForm } from './site/submit.js';
+import { installTheme, manageThemes } from './site/installer.js';
 
 const KEY = 'tau-theme-draft-09', SETTLE = 640;      // the player fades the cover in again after a change of colours; let it finish
 /* the colours one can edit: [key in the theme, place in a list, name, where it shows] */
@@ -15,8 +16,9 @@ const live = new Live($('#screen')), picked = $('#picked'), rows = {}, finish = 
 const get = (k, n, x = t, p = pol) => n == null ? x[POLS[p]][k] : x[POLS[p]][k][n], put = (k, n, v, x = t, p = pol) => { if (n == null) x[POLS[p]][k] = v; else x[POLS[p]][k][n] = v; };
 const dress = (p, x, a = accent) => { own(p, [x]); wear(p, pol, a); };
 
+const named = x => ({ ...x, name: BUILTIN.some(b => b.name === x.name) || nameOf(x.name) !== x.name || !x.name ? 'MY THEME' : x.name });
 function mine() {
-  const m = location.hash.match(/^#(t|from)=(.+)$/), named = x => ({ ...x, name: BUILTIN.some(b => b.name === x.name) || nameOf(x.name) !== x.name || !x.name ? 'MY THEME' : x.name });
+  const m = location.hash.match(/^#(t|from)=(.+)$/);
   if (m) { history.replaceState(null, '', location.pathname + location.search); const i = m[1] === 'from' ? BUILTIN.findIndex(b => b.name === decodeURIComponent(m[2])) : -1; if (i >= 0) return [named(copyOf(s, i)), `A copy of ${BUILTIN[i].name}.`]; try { return [named(fromCode(m[2])), 'Opened from a link.']; } catch { return [copyOf(s, 0), 'This link does not hold a theme for TAU 0.9, so here is a new one.']; } }
   try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && !problems(x).length) return [x, 'Your last work is back.']; } catch { /* start new */ } return [copyOf(s, 0), ''];
 }
@@ -72,6 +74,8 @@ $('#screen').addEventListener('click', e => {
 });
 
 const ready = () => { const why = t ? problems(t) : ['The editor is still loading']; if (why.length) { finish.replaceChildren(problemsList('A few things to fix first.', why)); return false; } finish.replaceChildren(); return true; };
+$('#to-card').addEventListener('click', () => { if (ready()) installTheme(t); });
+$('#mine').addEventListener('click', () => manageThemes(x => { if (!t) return; accent = 0; change(() => { t = named(x); }); picked.textContent = `${t.name} from your card is open. Undo brings back what you had.`; scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }));
 $('#save').addEventListener('click', () => { if (ready()) save(fileName(t), text(t), 'application/json'); });
 $('#share').addEventListener('click', async () => { if (!ready()) return; const u = `${location.origin}${location.pathname}#t=${toCode(clean(t))}`; try { await navigator.clipboard.writeText(u); finish.replaceChildren(h('p', { class: 'notice good' }, 'Link copied. It holds the whole theme; nothing is stored here.')); } catch { finish.replaceChildren(h('label', {}, 'Copy this link:', h('input', { type: 'text', value: u, readonly: true, onfocus: e => e.target.select() }))); } });
 $('#open').addEventListener('change', async e => {

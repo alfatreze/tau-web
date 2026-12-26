@@ -1,0 +1,36 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { deflateRawSync } from 'node:zlib';
+import firmware from '../src/data/firmware.json' with { type: 'json' }; import { readRelease, planCore, older } from '../src/card/core.js'; import { Card, apply, BIN, USER } from '../src/card/card.js'; import { crc32 } from '../src/card/bytes.js';
+import { compose, entriesOf, parse } from '../src/card/meter-bin.js'; import { fakeCard } from './fake-card.mjs';
+const r = firmware.release, zip = new Uint8Array(fs.readFileSync(new URL('../public/core/' + r.file, import.meta.url))), rel = await readRelease(zip, r.sha256), CORE = 'Cores/alfatreze.TAU/core.json', old = new Uint8Array(fs.readFileSync(new URL('./fixtures/tau-packs-0.8.bin', import.meta.url)));
+const open = async (files, hooks) => { const f = fakeCard({ 'Cores/other.Core/core.json': '{}', 'Assets/other/keep.bin': 'x', ...files }, hooks); return [f, await Card.open(f.handle)]; }, full = Object.fromEntries(rel.files), b64 = b => Buffer.from(b).toString('base64');
+const withVersion = v => { const c = JSON.parse(new TextDecoder().decode(rel.files.get(CORE))); c.core.metadata.version = v; return JSON.stringify(c); }, lists = { 'System/corelist_cache.bin': 'a', 'System/cores_cache.bin': 'b', 'System/other.bin': 'keep' };
+const mine = { 'Assets/tau/common/a.flac': 'music', 'Assets/tau/common/tau-library.tdb': 'library', 'Assets/tau/common/tau-assets.bin': 'mine', [USER]: 'saved', 'Settings/alfatreze.TAU/Interact/interact_persist.json': '{}', 'Assets/tau/common/tau-presets/abcdef01/p0.tpr': 'mine' };
+/* a small zip, for hostile ones */
+function pack(files) { const parts = [], dir = []; let at = 0; for (const [n, d] of Object.entries(files)) { const name = Buffer.from(n), data = Buffer.from(d), z = deflateRawSync(data), h = Buffer.alloc(30), c = Buffer.alloc(46); h.writeUInt32LE(0x04034b50); h.writeUInt16LE(8, 8); h.writeUInt32LE(crc32(data), 14); h.writeUInt32LE(z.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(name.length, 26); c.writeUInt32LE(0x02014b50); c.writeUInt16LE(8, 10); c.writeUInt32LE(crc32(data), 16); c.writeUInt32LE(z.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(name.length, 28); c.writeUInt32LE(at, 42); parts.push(h, name, z); dir.push(c, name); at += 30 + name.length + z.length; } const d = Buffer.concat(dir), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50); e.writeUInt16LE(Object.keys(files).length, 8); e.writeUInt16LE(Object.keys(files).length, 10); e.writeUInt32LE(d.length, 12); e.writeUInt32LE(at, 16); return new Uint8Array(Buffer.concat([...parts, d, e])); }
+
+test('the release on the site is whole, and is the one the site was built from', () => { assert.equal(rel.version, r.version); assert.equal(rel.files.size, 86); assert.ok(![...rel.files.keys()].some(p => /tdb|tau-(meters|user|assets)\.bin|\.(mp3|flac)$/.test(p))); });
+test('a new card: everything arrives, the core’s description last, the Pocket’s lists go', async () => {
+  const [f, c] = await open(lists), before = f.snapshot(), plan = await planCore(c, rel, r.gone); assert.deepEqual(f.snapshot(), before); assert.equal(plan.steps[0], `Install TAU ${r.version}`); await apply(c, plan);
+  for (const [p, b] of rel.files) assert.deepEqual(f.get(p), b, p); assert.equal(f.log.at(-1), CORE); assert.equal(f.get('System/corelist_cache.bin'), undefined); assert.ok(f.get('System/other.bin')); assert.ok(f.get('Assets/other/keep.bin'));
+  const again = await planCore(c, rel, r.gone); assert.equal(again.files.length, 0); assert.match(again.steps[0], /every file is right/);
+});
+test('an update keeps everything that is the listener’s, and brings an older meter list along', async () => {
+  const [f, c] = await open({ ...full, ...mine, ...lists, [CORE]: withVersion('0.8.0'), 'Cores/alfatreze.TAU/bitstream.rbf_r': 'old', [BIN]: compose(entriesOf(old)), 'Assets/tau/common/tau.rom': 'left' }), plan = await planCore(c, rel, r.gone); assert.equal(plan.steps[0], `Update TAU 0.8.0 to ${r.version}`); assert.match(plan.steps.join('|'), /Update 7 built-in meters.*Remove 1 file/);
+  await apply(c, plan); for (const [p, b] of Object.entries(mine)) assert.equal(Buffer.from(f.get(p)).toString(), b, p); assert.ok(parse(f.get(BIN)).some(m => m.name === 'LYRICS')); assert.equal(f.get('Assets/tau/common/tau.rom'), undefined); assert.equal(f.log.at(-1), CORE); assert.equal((await planCore(c, rel, r.gone)).files.length, 0);
+});
+test('old files stay while another core on the card may read them', async () => { const [, c] = await open({ ...full, 'Assets/tau/common/tau.rom': 'left', 'Cores/alfatreze.TAU Diagnostics/core.json': JSON.stringify({ core: { metadata: { platform_ids: ['tau'] } } }) }); assert.equal((await planCore(c, rel, r.gone)).files.length, 0); });
+test('a missing or damaged file is repaired, a damaged description too; a newer TAU gets a warning', async () => {
+  let [f, c] = await open({ ...full, 'Assets/tau/alfatreze.TAU/tau.rom': 'broken' }), p = await planCore(c, rel); assert.match(p.steps[0], /Repair TAU .*: 1 file is/); await apply(c, p); assert.deepEqual(f.get('Assets/tau/alfatreze.TAU/tau.rom'), rel.files.get('Assets/tau/alfatreze.TAU/tau.rom'));
+  [f, c] = await open({ ...full, [CORE]: '{' }); p = await planCore(c, rel); assert.match(p.steps[0], /^Repair/); [f, c] = await open({ ...full, [CORE]: withVersion('99.0.0') }); p = await planCore(c, rel); assert.match(p.steps[0], /Go back/); assert.equal(p.warnings.length, 1);
+});
+test('a full card or a pulled card: back to what it was, or still offered again', async () => {
+  const start = { ...full, ...mine, ...lists, [CORE]: withVersion('0.8.0'), 'Cores/alfatreze.TAU/bitstream.rbf_r': 'old', 'Platforms/tau.json': '{}' }, [f, c] = await open(start), before = f.snapshot(), plan = await planCore(c, rel, r.gone); let once = true;
+  f.hooks.fail = p => { if (once && p === CORE) { once = false; return 'QuotaExceededError'; } }; await assert.rejects(apply(c, plan), /full.*as it was/); assert.deepEqual(f.snapshot(), before);
+  f.hooks.fail = p => { if (p === 'Platforms/tau.json') { f.hooks.unplugged = true; return 'NotFoundError'; } }; await assert.rejects(apply(c, plan), /do this again/); f.hooks = {}; f.hooks.unplugged = false;
+});
+test('zips that are not a TAU release are refused', async () => {
+  await assert.rejects(readRelease(zip.slice(0, -5), r.sha256), /one piece/); await assert.rejects(readRelease(zip.slice(0, -5)), /cannot be used/); await assert.rejects(readRelease(pack({ 'a/b.txt': 'x' })), /not a TAU release/); await assert.rejects(readRelease(pack({ 'Cores/alfatreze.TAU/../../x': 'x' })), /outside the package/);
+  await assert.rejects(readRelease(pack({ ...full, 'Assets/tau/common/tau-library.tdb': 'x' })), /does not belong/); await assert.rejects(readRelease(pack({ [CORE]: full[CORE] })), /not a whole/); const { ['Cores/alfatreze.TAU/bitstream.rbf_r']: _, ...less } = full; await assert.rejects(readRelease(pack(less)), /not a whole/);
+  assert.equal((await readRelease(pack({ ...full, 'README.md': 'x', '__MACOSX/x': 'x' }))).files.size, 86);
+});
+test('versions are compared as numbers', () => { assert.ok(older('0.8.0', '0.9.0')); assert.ok(older('0.9.0', '0.10.0')); assert.ok(!older('0.9.0', '0.9.0')); });

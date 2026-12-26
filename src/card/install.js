@@ -7,14 +7,14 @@ import { CardError, BIN, PACKS, PRESETS } from './card.js';
 const ver = v => v.join('.');
 async function tauOn(card, slot, what) {
   const t = await card.tau();
-  if (!t) throw new CardError('TAU is not installed on this card. Install it first (with Tau Omega or the release zip), then come back.');
-  if (!t.slots.has(slot)) throw new CardError(`TAU ${t.version} on this card cannot load ${what}. Update TAU first.`);
+  if (!t) throw new CardError('TAU is not on this card yet.', 'tau');
+  if (!t.slots.has(slot)) throw new CardError(`TAU ${t.version} on this card cannot load ${what}. Update TAU first.`, 'tau');
   return t;
 }
 export async function meterState(card) {
   const tau = await tauOn(card, 'tau-meters.bin', 'extra meters'), own = await card.read(BIN), builtin = await card.read(PACKS); let list, source = 'user', note = '';
   try { list = own && entriesOf(own); if (list && !list.some(e => e.flags & FLAG.fallback)) throw new Error('no fallback'); } catch { list = null; note = 'The meter file on the card is damaged, so the player is using its built-in meters. It will be replaced; a copy is kept.'; }
-  if (!list) { source = 'built-in'; if (!builtin) throw new CardError('The built-in meters of TAU are missing on this card. Install TAU again first.'); try { list = entriesOf(builtin); } catch { throw new CardError('The built-in meters of TAU on this card are damaged. Install TAU again first.'); } }
+  if (!list) { source = 'built-in'; if (!builtin) throw new CardError('The built-in meters of TAU are missing on this card. Install TAU again first.', 'tau'); try { list = entriesOf(builtin); } catch { throw new CardError('The built-in meters of TAU on this card are damaged. Install TAU again first.', 'tau'); } }
   return { tau, own, builtin, list, source, note };
 }
 /* add: results of readPackage (all ok); remove: ids */
