@@ -11,6 +11,6 @@ export default defineConfig({
   base: './', worker: { format: 'es' },
   build: { assetsDir: 'assets/app', target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: pages } },
   server: { proxy: { '/api': 'http://127.0.0.1:8799' } },
-  plugins: [{ name: 'chrome', transformIndexHtml: { order: 'pre', handler: chrome } }, { name: 'leave-out', apply: 'build', async closeBundle() { for (const p of unpublished) await rm(new URL('./dist/' + p, import.meta.url), { recursive: true, force: true });
+  plugins: [{ name: 'chrome', transformIndexHtml: { order: 'pre', handler: html => chrome(html).replace(/<head>/i, '<head>\n    <script src="./https.js"></script>') } }, { name: 'leave-out', apply: 'build', async closeBundle() { for (const p of unpublished) await rm(new URL('./dist/' + p, import.meta.url), { recursive: true, force: true });
     const f = new URL('./dist/404.html', import.meta.url); await writeFile(f, (await readFile(f, 'utf8')).replace(/(src|href)="\.\//g, '$1="/')); } }],
 });

@@ -1,6 +1,6 @@
 // The library page: choose the card, add songs, see what would change, write. The work itself is in src/library/, in a worker.
 import { h, $ } from './site/dom.js';
-import { supported, choose, reopen, explain, CardError } from './card/card.js';
+import { supported, unsupported, choose, reopen, explain, CardError } from './card/card.js';
 import { practice, practiceCard, installCore } from './site/installer.js';
 
 const desk = $('#desk'), AUDIO = /\.(mp3|flac|wav|wave|aiff?|aifc|m4a|m4b|mp4|aac|ogg|oga)$/i, count = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
@@ -21,7 +21,7 @@ const failed = (e, then) => { const m = explain(e); then(m ? h('div', {}, h('p',
 function start(note) {
   const go = pick => async () => { try { show(h('p', { role: 'status' }, 'Reading the card…')); card = await pick(); if (!card) return start(); await open(); } catch (e) { card = null; failed(e, start); } };
   if (practice) return show(note, h('div', { class: 'panel single' }, h('h2', {}, 'Practice mode'), h('p', {}, 'This uses a pretend card inside your browser. No real card is touched.'), h('div', { class: 'row' }, button('Open the practice card', go(() => practiceCard())))));
-  if (!supported()) return show(note, h('div', { class: 'panel single' }, h('h2', {}, 'This browser cannot open an SD card'), h('p', {}, 'Use Chrome, Edge or another Chromium browser on a computer. Or use ', h('a', { href: './#releases' }, 'Tau Omega'), ', the desktop app, which does the same and more.')));
+  if (!supported()) return show(note, h('div', { class: 'panel single' }, h('h2', {}, unsupported()[0]), h('p', {}, unsupported()[1] + ' Or use ', h('a', { href: './#releases' }, 'Tau Omega'), ', the desktop app, which does the same and more.')));
   show(note, h('div', { class: 'panel single' }, h('h2', {}, 'Choose your card'), h('ol', { class: 'steps' }, h('li', {}, 'Put your Pocket’s SD card in this computer.'), h('li', {}, 'Choose the card itself: the folder with ', h('code', {}, 'Cores'), ' and ', h('code', {}, 'Assets'), ' in it.'), h('li', {}, 'Allow this site to edit it when the browser asks.')),
     h('div', { class: 'row' }, button('Choose the SD card', go(choose)), button('Use the last card', go(() => reopen(true)), 'button button-outline')), h('p', { class: 'small' }, 'No card at hand? ', h('a', { href: './library.html?practice' }, 'Try it on a pretend one.'))));
 }

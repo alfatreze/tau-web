@@ -1,6 +1,6 @@
 // The windows that work on a card: TAU itself, meters, and the listener's own themes. Choose the card, see what would change, write, done.
 import { h, save } from './dom.js';
-import { supported, choose, reopen, apply, explain, Card, CardError, COMMON, USER } from '../card/card.js';
+import { supported, unsupported, choose, reopen, apply, explain, Card, CardError, COMMON, USER } from '../card/card.js';
 import { planMeters, meterState, meterFile } from '../card/install.js';
 import { readRelease, planCore } from '../card/core.js';
 import { themesOn, themesIn, planThemes, MAX } from '../card/themes.js';
@@ -39,7 +39,7 @@ function cardWindow({ title, look, byHand = () => null, core = false, only }) {
     start(top) {
       const go = pick => async () => { try { w.show(h('p', { role: 'status' }, 'Reading the card…')); card = await pick(); if (!card) return w.start(); await look(w); } catch (e) { w.fail(e); } };
       if (practice) return w.show(top, note('Practice mode: this uses a pretend card in your browser. No real card is touched.'), h('div', { class: 'row' }, button('Open the practice card', go(() => practiceCard())), core ? button('Open an empty one', go(() => practiceCard(true)), ALSO) : null));
-      if (!supported()) return w.show(top, h('p', {}, 'This browser cannot write to an SD card. Chrome, Edge and other Chromium browsers on a computer can.', only ? ` ${only}` : ''), byHand(true));
+      if (!supported()) return w.show(top, h('p', {}, h('strong', {}, unsupported()[0] + '. '), unsupported()[1], only ? ` ${only}` : ''), byHand(true));
       w.show(top, h('ol', { class: 'steps' }, h('li', {}, 'Put your Pocket’s SD card in this computer.'), h('li', {}, 'Choose the card itself: the folder with ', h('code', {}, 'Cores'), ' and ', h('code', {}, 'Assets'), ' in it.'), h('li', {}, 'You see every change before anything is written.')),
         h('div', { class: 'row' }, button('Choose the SD card', go(choose)), button('Use the last card', go(() => reopen(true)), ALSO)), byHand(false));
     },

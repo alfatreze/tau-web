@@ -4,6 +4,13 @@ import { keepCopy, worthKeeping } from './copies.js';
 
 export const CORE = 'alfatreze.TAU', COMMON = 'Assets/tau/common/', BIN = COMMON + 'tau-meters.bin', PACKS = `Assets/tau/${CORE}/tau-packs.bin`, PRESETS = COMMON + 'tau-presets/', USER = `Saves/tau/${CORE}/tau-user.bin`;
 export const supported = () => typeof window !== 'undefined' && 'showDirectoryPicker' in window;
+/* why this page cannot open a card: [short, what to do] */
+export function unsupported(w = window) {
+  if (!w.isSecureContext) return ['This page was opened without https', 'Browsers only let a site work with folders over https. Open the same address with https:// in front.'];
+  if (w.navigator.userAgentData?.mobile || /Android|iPhone|iPad/.test(w.navigator.userAgent)) return ['A phone or tablet cannot do this', 'Use Chrome, Edge or another Chromium browser on a computer.'];
+  if (w.navigator.userAgentData?.brands?.some(b => b.brand === 'Chromium')) return ['Folder access is turned off in this browser', 'It is based on Chromium, but it does not let sites open folders. Look for "file system access" in its settings or flags, or use Chrome or Edge.'];
+  return ['This browser cannot open an SD card', 'Use Chrome, Edge or another Chromium browser on a computer.'];
+}
 
 const store = fn => new Promise((ok, no) => {
   const open = indexedDB.open('tau-site', 1);

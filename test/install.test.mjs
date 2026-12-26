@@ -46,3 +46,7 @@ test('a list made for 0.8, on a card that now has 0.9: built-in meters come up t
   assert.equal((await planMeters(c, [])).files.length, 0, 'once'); const without = compose(entriesOf(f.get(BIN)).filter(e => e.name !== 'LYRICS')), [, d] = await open(base({ [BIN]: without }, undefined, '0.9.0')); assert.equal((await planMeters(d, [])).files.length, 0, 'a meter taken off a 0.9 list stays off');
 });
 test('the meter interface goes with the TAU on the card', async () => { const m = { ...liss, abi: 0x0104 }, [, a] = await open(base()), [, b] = await open(base({}, undefined, '0.9.0')); await assert.rejects(planMeters(a, [m]), /newer TAU/); assert.ok((await planMeters(b, [m])).files.length); });
+test('the reason a card cannot be opened is the real one', async () => {
+  const { unsupported } = await import('../src/card/card.js'), w = (isSecureContext, brands, userAgent = '', mobile = false) => ({ isSecureContext, navigator: { userAgent, userAgentData: brands && { mobile, brands: brands.map(brand => ({ brand })) } } });
+  assert.match(unsupported(w(false, ['Chromium']))[0], /without https/); assert.match(unsupported(w(true, ['Chromium']))[0], /turned off/); assert.match(unsupported(w(true, null, 'Firefox'))[0], /This browser/); assert.match(unsupported(w(true, ['Chromium'], '', true))[0], /phone/);
+});
